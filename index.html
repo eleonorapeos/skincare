@@ -243,11 +243,11 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Il backup è un file che resta a te: Lumia non lo invia da nessuna parte. Le foto del diario non sono incluse.</p>
     </div>
   </section>
-  <section class="screen" id="screen-catalogo" aria-label="Catalogo">
-    <div class="card"><div class="section-head"><div><h2>Catalogo</h2><p>I prodotti che hai avuto e finito. Dai un voto da 1 a 5 e aggiungi una nota.</p></div></div>
+  <section class="screen" id="screen-catalogo" aria-label="Prodotti terminati">
+    <div class="card"><div class="section-head"><div><h2>Prodotti terminati</h2><p>I prodotti che hai avuto e finito. Dai un voto da 1 a 5 e aggiungi una nota.</p></div></div>
     <div id="catalogoList"></div></div>
   </section>
-  <footer class="app-version">Version 11.33</footer>
+  <footer class="app-version">Version 11.34</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -255,7 +255,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
   <button data-action="nav" data-screen="prodotti"><span aria-hidden="true"><svg viewBox="0 0 64 64" width="24" height="24" style="display:block;margin:0 auto"><path d="M22 18v-4a10 10 0 0 1 20 0v4" fill="none" stroke="#9c4a2f" stroke-width="5"/><rect x="8" y="18" width="48" height="38" rx="10" fill="#b85c38"/><rect x="8" y="18" width="48" height="14" rx="7" fill="#c96f4a"/><rect x="27" y="29" width="10" height="8" rx="2" fill="#fff3e4"/><text x="32" y="52" text-anchor="middle" font-family="'Snell Roundhand','Apple Chancery',cursive" font-style="italic" font-size="15" fill="#fff3e4">L</text></svg></span>Il mio Beauty Case</button>
   <button data-action="nav" data-screen="calendario"><span aria-hidden="true">▦</span>Calendario</button>
   <button data-action="nav" data-screen="pelle"><span aria-hidden="true">○</span>Pelle</button>
-  <button data-action="nav" data-screen="catalogo"><span aria-hidden="true">★</span>Catalogo</button>
+  <button data-action="nav" data-screen="catalogo"><span aria-hidden="true">★</span>Prodotti terminati</button>
 </nav>
 <div id="bootBanner" class="hidden" role="alert" style="position:fixed;z-index:70;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));background:#fff0ee;color:#a33b3b;border:1px solid #f0cbc6;border-radius:18px;padding:14px 16px;line-height:1.45;box-shadow:0 18px 45px rgba(156,74,47,.18)">
   <b>Lumia non si è avviata del tutto.</b> Tocca Ricarica: i tuoi dati restano sul dispositivo.<div id="bootError" style="font-size:12px;margin-top:6px"></div>
@@ -294,7 +294,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.33';
+const APP_VERSION='11.34';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -2177,43 +2177,20 @@ function routinePeriodHtml(when){
   const doneIds=(checks[todayKey()]?.[when]||[]).map(String);
   const lightActive=lightModeOn(lightMode).active;
   const stepHtml=(p,i)=>{const guide=CATEGORY_GUIDE[p.tipo]||CATEGORY_GUIDE['Cura viso'];const done=doneIds.includes(String(p.id));
-    const exp=expiryInfo(p);const editing=editingStep&&editingStep.when===when&&String(editingStep.id)===String(p.id);
-    const days=routineDays(p.id,when);
     return `<div class="step ${done?'done':''}">
       <button class="check ${done?'done':''}" data-action="check-step" data-when="${when}" data-id="${esc(p.id)}" aria-label="${done?'Segna da fare':'Segna fatto'}">${done?'✓':i+1}</button>
       ${thumb(p)}
-      <div class="step-main"><div class="meta">${esc(p.marca)} · ${esc(p.tipo)} · ${esc(daysLabel(days))}</div>
-      <div class="step-name">${esc(p.nome)}</div>
+      <div class="step-main"><div class="meta">${esc(categoryLabel(p.tipo))}</div>
       <div class="how"><b>${esc(guide.amount)}.</b> ${esc(guide.how)}</div>
-      ${exp&&exp.days<=30?`<div class="how">⏳ ${esc(exp.label)}: finiscilo prima di aprirne un altro.</div>`:''}
       <div class="step-actions">
-        ${lightActive?'':`<button class="btn ghost small" data-action="routine-move" data-when="${when}" data-id="${esc(p.id)}" data-dir="-1" ${i===0?'disabled':''} aria-label="Sposta su ${esc(p.nome)}">↑ Su</button>
-        <button class="btn ghost small" data-action="routine-move" data-when="${when}" data-id="${esc(p.id)}" data-dir="1" ${i===list.length-1?'disabled':''} aria-label="Sposta giù ${esc(p.nome)}">↓ Giù</button>
-        <button class="btn ghost small" data-action="routine-edit-toggle" data-when="${when}" data-id="${esc(p.id)}" aria-expanded="${editing?'true':'false'}">${editing?'Chiudi':'Modifica'}</button>`}
+        <button class="btn ghost small" data-action="routine-period" data-id="${esc(p.id)}">Modifica</button>
         ${done?'':`<button class="btn soft small" data-action="routine-skip" data-when="${when}" data-id="${esc(p.id)}">Oggi salto</button>`}
-      </div>
-      ${editing?`<div class="routine-edit">
-        <label>Giorni in cui lo usi</label>
-        <div class="chips wrap">${DAY_NAMES.map((d,di)=>`<button class="chip day-chip ${days.includes(di)?'active':''}" data-action="routine-day" data-when="${when}" data-id="${esc(p.id)}" data-day="${di}" aria-pressed="${days.includes(di)}">${d}</button>`).join('')}</div>
-        <div class="step-actions">
-          <button class="btn secondary small" data-action="routine-preset" data-when="${when}" data-id="${esc(p.id)}" data-preset="daily">Ogni giorno</button>
-          <button class="btn secondary small" data-action="routine-preset" data-when="${when}" data-id="${esc(p.id)}" data-preset="alternate">Giorni alterni</button>
-          <button class="btn secondary small" data-action="routine-preset" data-when="${when}" data-id="${esc(p.id)}" data-preset="weekend">Weekend</button>
-        </div>
-        <div class="step-actions">
-          <button class="btn soft small" data-action="routine-pause" data-when="${when}" data-id="${esc(p.id)}">Metti in pausa</button>
-          <button class="btn soft small" data-action="product-finished" data-id="${esc(p.id)}">È finito</button>
-          <button class="btn danger small" data-action="remove-routine" data-when="${when}" data-id="${esc(p.id)}">Togli dalla routine</button>
-        </div>
-        <p class="tiny">In pausa resta in collezione ma non compare in Oggi finché non lo riattivi. “È finito” lo sposta in “Da comprare”.</p>
-      </div>`:''}
-      </div>
-      ${lightActive?'':`<button class="icon-btn" data-action="remove-routine" data-when="${when}" data-id="${esc(p.id)}" aria-label="Togli dalla routine">×</button>`}
+      </div></div>
     </div>`};
   let html=list.length?list.map(stepHtml).join('')
     :`<div class="empty"><span class="symbol">✦</span>${activeRoutineProducts(when).length?'Oggi non è previsto nessun passaggio '+when+'.':'La routine '+when+' è vuota.'}</div>`;
-  if(skippedList.length)html+=`<div class="notice info"><b>Saltati oggi:</b> ${skippedList.map(p=>esc(p.nome)).join(', ')}.
-    <div class="step-actions">${skippedList.map(p=>`<button class="btn soft small" data-action="routine-skip" data-when="${when}" data-id="${esc(p.id)}">Annulla salto: ${esc(p.nome)}</button>`).join('')}</div></div>`;
+  if(skippedList.length)html+=`<div class="notice info"><b>Saltati oggi:</b> ${skippedList.map(p=>esc(categoryLabel(p.tipo))).join(', ')}.
+    <div class="step-actions">${skippedList.map(p=>`<button class="btn soft small" data-action="routine-skip" data-when="${when}" data-id="${esc(p.id)}">Annulla salto: ${esc(categoryLabel(p.tipo))}</button>`).join('')}</div></div>`;
   if(restingList.length)html+=`<details><summary>In pausa o non previsti oggi (${restingList.length})</summary>
     <ul class="mini-list">${restingList.map(p=>`<li><span><b>${esc(p.marca)}</b> ${esc(p.nome)}<br><span class="tiny">${isPaused(p.id,when)?'In pausa':lightModeOn(lightMode).active?'In pausa leggera oggi (minima/viaggio)':'Previsto: '+esc(daysLabel(routineDays(p.id,when)))}</span></span>
     ${isPaused(p.id,when)?`<button class="btn soft small" data-action="routine-pause" data-when="${when}" data-id="${esc(p.id)}">Riattiva</button>`:''}</li>`).join('')}</ul></details>`;
@@ -2237,7 +2214,31 @@ function routinePeriodHtml(when){
   }
   return html;
 }
+function ensureAutoPeriods(){
+  let changed=false;
+  for(const p of prodotti){
+    const periods=['mattina','sera'].filter(w=>routineSel[w].map(String).includes(String(p.id)));
+    if(!periods.length)continue;
+    if(periods.some(w=>routineMeta[w]?.[p.id]?.periodChoice))continue;
+    const rec=recommendedWhen(p);
+    const target=rec==='entrambi'?periods:[rec];
+    for(const w of periods)if(!target.includes(w)){const days=productDays(p.id,w);setProductDays(p.id,w,[]);if(target.length&&!routineSel[target[0]].map(String).includes(String(p.id)))setProductDays(p.id,target[0],days);changed=true}
+  }
+  if(changed)saveAll();
+}
+function openPeriodChoice(id){
+  const p=prodotti.find(x=>String(x.id)===String(id));if(!p)return;
+  const cur=['mattina','sera'].filter(w=>routineSel[w].map(String).includes(String(id)));
+  const val=cur.length===2?'entrambe':cur[0]||'sera';
+  openModal(`<div class="modal-head"><div><div class="meta">${esc(categoryLabel(p.tipo))}</div><h2>Quando lo usi?</h2></div>
+  <button class="close" data-action="modal-close">×</button></div>
+  <p class="muted">Scegli solo mattina o sera. I giorni restano quelli del Calendario.</p>
+  <div class="actions" style="flex-direction:column;align-items:stretch">
+  ${[['mattina','☀ Solo mattina'],['sera','☾ Solo sera'],['entrambe','☀☾ Mattina e sera']].map(([v,l])=>`<button class="btn ${val===v?'':'secondary'}" data-action="routine-period-choice" data-id="${esc(id)}" data-value="${v}">${l}${val===v?' ✓':''}</button>`).join('')}
+  </div>`);
+}
 function renderHome(){
+  ensureAutoPeriods();
   const hc=$('homeConflicts');if(hc)hc.innerHTML=conflictNoticeHtml(dayIndexMon());
   const hs=$('homeSubtitle');if(hs){const dn=['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'][dayIndexMon()];hs.textContent=`Oggi è ${dn}: la skin care scelta per il ${dn}, mattina e sera.`}
   const morning=$('routineListMattina'),evening=$('routineListSera');
@@ -2293,7 +2294,7 @@ function finishProduct(id){
   else catalogo.unshift({key,count:1,rating:0,note:'',finishedAt:new Date().toISOString(),product:{...p}});
   prodotti=prodotti.filter(x=>String(x.id)!==String(id));
   for(const w of['mattina','sera']){routineSel[w]=routineSel[w].filter(x=>String(x)!==String(id));if(routineMeta[w])delete routineMeta[w][id]}
-  saveAll();renderAll();toast('Spostato nel Catalogo: dai un voto quando vuoi');
+  saveAll();renderAll();toast('Spostato in Prodotti terminati: dai un voto quando vuoi');
 }
 function renderCatalogo(){
   const root=$('catalogoList');if(!root)return;
@@ -4181,10 +4182,20 @@ document.addEventListener('click',async event=>{
       saveAll();renderAll();openChecklistStep(el.dataset.period,el.dataset.index);
     }
   }
+  else if(action==='routine-period')openPeriodChoice(el.dataset.id);
+  else if(action==='routine-period-choice'){const id=el.dataset.id,days=calendarDays(id),v=el.dataset.value;
+    for(const w of['mattina','sera'])setProductDays(id,w,(v==='entrambe'||v===w)?days:[]);
+    for(const w of['mattina','sera'])if(routineSel[w].map(String).includes(String(id)))routineMeta[w][id]={...(routineMeta[w][id]||{}),periodChoice:v};
+    closeModal();saveAll();renderAll()}
   else if(action==='product-finished')finishProduct(el.dataset.id);
   else if(action==='catalog-rate'){const e=catalogo[Number(el.dataset.index)];if(e){e.rating=Number(el.dataset.value);saveAll();renderCatalogo()}}
   else if(action==='catalog-note-save'){const i=Number(el.dataset.index),e=catalogo[i],ta=document.querySelector(`[data-catalog-note="${i}"]`);if(e&&ta){e.note=ta.value.trim();saveAll();toast('Nota salvata')}}
-  else if(action==='catalog-readd'){const e=catalogo[Number(el.dataset.index)];if(e?.product){prodotti.push(normalizeProduct({...e.product,id:Date.now()+Math.random()}));saveAll();renderAll();toast('Riaggiunto al Beauty Case')}}
+  else if(action==='catalog-readd'){const i=Number(el.dataset.index),e=catalogo[i];if(e?.product)openModal(`<div class="modal-head"><div><div class="meta">Prodotti terminati</div><h2>Lo rimetti nel Beauty Case</h2></div><button class="close" data-action="modal-close">×</button></div>
+    <p class="muted">È un nuovo prodotto comprato, oppure era finito qui per errore?</p>
+    <div class="actions" style="flex-direction:column;align-items:stretch">
+    <button class="btn" data-action="catalog-readd-new" data-index="${i}">Nuovo prodotto comprato<br><small>Resta anche in Prodotti terminati</small></button>
+    <button class="btn secondary" data-action="catalog-readd-error" data-index="${i}">Messo per errore<br><small>Torna nel Beauty Case e si elimina da Prodotti terminati</small></button></div>`)}
+  else if(action==='catalog-readd-new'||action==='catalog-readd-error'){const i=Number(el.dataset.index),e=catalogo[i];if(e?.product){prodotti.push(normalizeProduct({...e.product,id:Date.now()+Math.random()}));if(action==='catalog-readd-error'){if((e.count||1)>1)e.count--;else catalogo.splice(i,1)}closeModal();saveAll();renderAll();toast('Riaggiunto al Beauty Case')}}
   else if(action==='calendar-assign')openAssignProduct(el.dataset.id);
   else if(action==='calendar-remove')setCalendarDays(el.dataset.id,calendarDays(el.dataset.id).filter(d=>d!==Number(el.dataset.day)));
   else if(action==='skin-test-toggle'){skinTestOpen=!skinTestOpen;renderProfile()}
