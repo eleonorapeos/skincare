@@ -247,7 +247,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
     <div class="card"><div class="section-head"><div><h2>Prodotti terminati</h2><p>I prodotti che hai avuto e finito. Dai un voto da 1 a 5 e aggiungi una nota.</p></div></div>
     <div id="catalogoList"></div></div>
   </section>
-  <footer class="app-version">Version 11.34</footer>
+  <footer class="app-version">Version 11.35</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -294,7 +294,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.34';
+const APP_VERSION='11.35';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -1406,6 +1406,15 @@ function avoidMatches(p,avoid=pelle.evita||[]){
   return hits;
 }
 function skinType(){
+  const z=pelle.zone||{};
+  if(['zonaT','naso','mento','guance'].every(k=>z[k])){
+    if(pelle.sensibile)return'Sensibile';
+    const vals=Object.values(z);
+    if(vals.every(v=>v==='Grassa'))return'Grassa';
+    if(vals.every(v=>v==='Secca'))return'Secca';
+    if(vals.every(v=>v==='Normale'))return'Normale';
+    return'Mista';
+  }
   if(SKIN_TYPES.includes(pelle.tipoManuale))return pelle.tipoManuale;
   const answered=SKIN_QUESTIONS.filter(([k])=>pelle[k]!==undefined);
   if(answered.length<SKIN_QUESTIONS.length)return'';
@@ -3164,6 +3173,37 @@ function saveDiaryFromForm(suffix){
   return true;
 }
 
+const SKIN_ZONES=[['zonaT','Zona T (fronte)'],['naso','Naso'],['mento','Mento'],['guance','Guance']];
+function zoneColor(v){return v==='Grassa'?'#c96f4a':v==='Secca'?'#e3b98a':v==='Normale'?'#f3d9c6':'#eadfd4'}
+function faceDiagramHtml(){
+  const z=pelle.zone||{};
+  return `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+  <svg viewBox="0 0 200 240" width="170" height="204" role="img" aria-label="Disegno del viso con le zone della pelle">
+    <ellipse cx="100" cy="120" rx="82" ry="108" fill="#fff7ee" stroke="#d8bfa8" stroke-width="2"/>
+    <path d="M28 78 Q100 18 172 78 L172 96 Q100 62 28 96 Z" fill="${zoneColor(z.zonaT)}"/>
+    <circle cx="52" cy="138" r="27" fill="${zoneColor(z.guance)}"/>
+    <circle cx="148" cy="138" r="27" fill="${zoneColor(z.guance)}"/>
+    <path d="M100 92 L88 148 Q100 158 112 148 Z" fill="${zoneColor(z.naso)}"/>
+    <ellipse cx="100" cy="202" rx="34" ry="20" fill="${zoneColor(z.mento)}"/>
+    <circle cx="68" cy="104" r="4" fill="#3b241a"/><circle cx="132" cy="104" r="4" fill="#3b241a"/>
+    <path d="M84 176 Q100 186 116 176" fill="none" stroke="#3b241a" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <ul style="list-style:none;margin:0;padding:0;line-height:2">
+    ${SKIN_ZONES.map(([k,label])=>`<li><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${zoneColor(z[k])};border:1px solid #d8bfa8;vertical-align:-2px"></span> <b>${label}:</b> ${z[k]?esc(z[k].toLowerCase()):'da scoprire col test'}</li>`).join('')}
+    ${pelle.sensibile?'<li>⚠ Pelle sensibile: si arrossa facilmente</li>':''}
+  </ul></div>`;
+}
+function zoneTestHtml(){
+  const z=pelle.zone||{};
+  return `<p class="muted">Guarda il disegno e scegli com’è ogni zona, a pelle pulita e senza crema da qualche ora.</p>${faceDiagramHtml()}
+  ${SKIN_ZONES.map(([k,label])=>`<div style="margin-top:14px"><b>${label}</b><div class="chips wrap">
+    ${['Secca','Normale','Grassa'].map(v=>`<button class="chip ${z[k]===v?'active':''}" data-action="skin-zone" data-zone="${k}" data-value="${v}">${v}</button>`).join('')}
+  </div></div>`).join('')}
+  <div style="margin-top:14px"><b>Si arrossa o pizzica facilmente?</b><div class="chips wrap">
+    <button class="chip ${pelle.sensibile?'active':''}" data-action="skin-sensitive" data-value="1">Sì, sensibile</button>
+    <button class="chip ${pelle.sensibile===false?'active':''}" data-action="skin-sensitive" data-value="0">No</button>
+  </div></div>`;
+}
 function renderProfile(){
   const type=skinType();
   const SKIN_TRAITS={
@@ -3174,13 +3214,13 @@ function renderProfile(){
     'Sensibile':'Si arrossa e pizzica facilmente e reagisce a molti prodotti. Può combinarsi con gli altri tipi: attivi forti introdotti piano, uno alla volta.'};
   $('profileHero').innerHTML=`<div class="hero"><div class="eyebrow">La mia pelle</div>
     <h2>${type?'Pelle '+esc(type.toLowerCase()):'Fai il test della pelle'}</h2>
-    <p>${type?esc(SKIN_TRAITS[type]||''): 'Rispondi alle domande qui sotto: il risultato del test comparirà qui, con le caratteristiche della tua pelle.'}</p></div>`;
+    <p>${type?esc(SKIN_TRAITS[type]||''): 'Rispondi alle domande qui sotto: il risultato del test comparirà qui, con le caratteristiche della tua pelle.'}</p>${faceDiagramHtml()}</div>`;
   const testPanel=$('skinTestPanel'),testButton=$('skinTestButton');
   if(testPanel)testPanel.classList.toggle('hidden',!skinTestOpen);
   if(testButton){testButton.textContent=skinTestOpen?'Chiudi il test della pelle':(type?'Rifai il test della pelle':'Fai il test della pelle');if(testButton.setAttribute)testButton.setAttribute('aria-expanded',skinTestOpen?'true':'false')}
-  $('skinQuiz').innerHTML=quizHtml()+profileExtrasHtml();
+  $('skinQuiz').innerHTML=zoneTestHtml();
   $('skinResult').innerHTML=type?`<div class="notice ok">Il tuo identikit: <b>pelle ${esc(type.toLowerCase())}</b>${pelle.tipoManuale?' (scelta tua)':''}. Da ora Lumia lo considera in ricerca, collezione e routine.</div>`
-    :'<p class="muted">Rispondi alle domande, oppure scegli direttamente il tipo di pelle qui sopra.</p>';
+    :'<p class="muted">Scegli com’è ogni zona del viso: il risultato comparirà qui.</p>';
   const goals=GOALS;
   if($('preferences'))$('preferences').innerHTML=`
     <label>Obiettivi principali</label><div class="chips wrap">${goals.map(g=>`<button class="chip ${(prefs.goals||[]).includes(g)?'active':''}" data-action="goal" data-value="${esc(g)}">${esc(g)}</button>`).join('')}</div>
@@ -4182,6 +4222,8 @@ document.addEventListener('click',async event=>{
       saveAll();renderAll();openChecklistStep(el.dataset.period,el.dataset.index);
     }
   }
+  else if(action==='skin-zone'){pelle.zone={...(pelle.zone||{}),[el.dataset.zone]:el.dataset.value};delete pelle.tipoManuale;saveAll();renderAll()}
+  else if(action==='skin-sensitive'){pelle.sensibile=el.dataset.value==='1';saveAll();renderAll()}
   else if(action==='routine-period')openPeriodChoice(el.dataset.id);
   else if(action==='routine-period-choice'){const id=el.dataset.id,days=calendarDays(id),v=el.dataset.value;
     for(const w of['mattina','sera'])setProductDays(id,w,(v==='entrambe'||v===w)?days:[]);
