@@ -269,7 +269,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Il backup è un file che resta a te: Lumia non lo invia da nessuna parte. Le foto del diario non sono incluse.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.29</footer>
+  <footer class="app-version">Version 11.30</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -315,7 +315,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.29';
+const APP_VERSION='11.30';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -2291,11 +2291,11 @@ function productCard(p,mode='collection'){
       <button class="btn danger" data-action="delete-product" data-id="${esc(p.id)}" data-mode="${mode}">Elimina</button>
     </div></article>`;
 }
-function categoryLabel(tipo){return tipo==='Esfoliante'?'Esfoliante viso':tipo==='Maschera'?'Maschera viso':(tipo||'Cura viso')}
+function categoryLabel(tipo){if(['Detergente oleoso','Detergente schiumogeno','Detergente leggero'].includes(tipo))return'Detergente';return tipo==='Esfoliante'?'Esfoliante viso':tipo==='Maschera'?'Maschera viso':(tipo||'Cura viso')}
 function groupedByCategory(list){
-  const map=new Map();list.forEach(p=>{const k=p.tipo||'Cura viso';if(!map.has(k))map.set(k,[]);map.get(k).push(p)});
+  const map=new Map();list.forEach(p=>{const k=categoryLabel(p.tipo);if(!map.has(k))map.set(k,[]);map.get(k).push(p)});
   return [...map.entries()].sort((a,b)=>{
-    const ia=CATEGORY_ORDER.indexOf(a[0]),ib=CATEGORY_ORDER.indexOf(b[0]);
+    const order=k=>{const i=CATEGORY_ORDER.indexOf(k);return i>=0?i:CATEGORY_ORDER.findIndex(c=>categoryLabel(c)===k)};const ia=order(a[0]),ib=order(b[0]);
     return (ia<0?999:ia)-(ib<0?999:ib)||a[0].localeCompare(b[0],'it');
   });
 }
