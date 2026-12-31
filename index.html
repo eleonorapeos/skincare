@@ -259,7 +259,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Il backup è un file che resta a te: Lumia non lo invia da nessuna parte. Le foto del diario non sono incluse.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.17</footer>
+  <footer class="app-version">Version 11.18</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -305,7 +305,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.17';
+const APP_VERSION='11.18';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -528,7 +528,7 @@ function normalizeProduct(p){
   return {...p,id:p.id??uid(),nome:name,marca:brand,tipo:normalizeCategory(p.tipo||p.category,title),
     attivi:[...new Set(declaredActives.split(',').map(x=>x.trim()).filter(Boolean))].join(', '),
     ingredienti,quando:p.quando||'entrambi',
-    prezzo:p.prezzo??'',ml,immagine:safeUrl(p.immagine||p.image||''),fonte:safeUrl(p.fonte||p.url||''),
+    prezzo:p.prezzo??'',ml,immagine:(String(p.immagine||p.image||'').startsWith('data:image/')?String(p.immagine||p.image).slice(0,400000):safeUrl(p.immagine||p.image||'')),fonte:safeUrl(p.fonte||p.url||''),
     negozio:p.negozio||p.sito||'',note:String(p.note||'').replace(/https?:\/\/\S+/g,'').trim(),
     openedAt:p.openedAt||'',paoMonths:p.paoMonths||'',createdAt:p.createdAt||Date.now(),
     remainingPct:p.remainingPct!=null&&p.remainingPct!==''&&isFinite(Number(p.remainingPct))
@@ -2769,6 +2769,10 @@ function renderManualForm(){
     <div class="section-head"><div><h2>Aggiungi a mano</h2><p>Un prodotto che hai già, senza cercarlo online.</p></div>
     <button type="button" class="btn ghost small" data-action="manual-close">Chiudi</button></div>
     <div class="form-grid">
+      <div class="full"><label>Foto del prodotto (facoltativa)</label>
+        <input id="manualProductPhoto" type="file" accept="image/*" capture="environment">
+        <div id="manualPhotoPreview" style="margin-top:8px"></div>
+        <p class="tiny">La foto viene ridimensionata e resta salvata solo su questo telefono, nel tuo Beauty case.</p></div>
       <div class="full"><label>Nome prodotto</label><input name="nome" required placeholder="Es. Cicaplast Baume B5+"></div>
       <div><label>Brand</label><input name="marca" placeholder="Es. La Roche-Posay"></div>
       <div><label>Categoria</label><select name="tipo">${CATEGORY_ORDER.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>
@@ -3238,9 +3242,13 @@ function detailModal(p,extra=''){
       <button class="btn danger" data-action="delete-product" data-id="${esc(p.id)}" data-mode="collection">Elimina</button>
     </div>`:''}`);
 }
-function editModal(p,mode){
+function editModal(p,mode){editPhotoData='';
   openModal(`<div class="modal-head"><h2>Modifica prodotto</h2><button class="close" data-action="modal-close">×</button></div>
   <form id="editForm" data-id="${esc(p.id)}" data-mode="${mode}"><div class="form-grid">
+    <div class="full"><label>Foto del prodotto</label>
+      <input id="editProductPhoto" type="file" accept="image/*" capture="environment">
+      <div id="editPhotoPreview" style="margin-top:8px">${p.immagine?`<img src="${esc(p.immagine)}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:16px">`:''}</div>
+      <p class="tiny">Scegli una foto per sostituire quella attuale. Resta solo su questo telefono.</p></div>
     <div class="full"><label>Nome</label><input name="nome" required value="${esc(p.nome)}"></div>
     <div><label>Brand</label><input name="marca" value="${esc(p.marca)}"></div>
     <div><label>Categoria</label><select name="tipo">${CATEGORY_ORDER.map(c=>`<option ${p.tipo===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
@@ -3719,6 +3727,63 @@ function renderSearch(){
     </div></article>`;
   }).join('');
 }
+
+let manualPhotoData='',editPhotoData='';
+async function fileToResizedDataUrl(file,max=720){
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL('image/jpeg',.82);
+}
+async function processProductPhoto(file,kind){
+  if(!file)return;
+  try{
+    const data=await fileToResizedDataUrl(file);
+    if(kind==='manual'){manualPhotoData=data;const el=$('manualPhotoPreview');if(el)el.innerHTML=`<img src="${data}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:16px">`}
+    else{editPhotoData=data;const el=$('editPhotoPreview');if(el)el.innerHTML=`<img src="${data}" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:16px">`}
+    toast('Foto aggiunta');
+  }catch(e){toast('Non sono riuscita a leggere questa foto')}
+}
+function queryFromPhotoText(text){
+  const stop=new Set(['ml','g','e','fl','oz','made','in','italy','italia','www','com','ingredients','ingredienti','aqua','water']);
+  const words=String(text||'').replace(/[^A-Za-zÀ-ÿ0-9+ ]+/g,' ').split(/\s+/)
+    .filter(w=>w.length>=3&&!stop.has(w.toLowerCase())&&!/^\d+$/.test(w));
+  return [...new Set(words)].slice(0,7).join(' ');
+}
+let tesseractPromise=null;
+function loadTesseract(){
+  if(window.Tesseract)return Promise.resolve(window.Tesseract);
+  if(!tesseractPromise)tesseractPromise=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    script.onload=()=>resolve(window.Tesseract);script.onerror=reject;document.head.appendChild(script);
+  });
+  return tesseractPromise;
+}
+async function processSearchPhoto(file){
+  if(!file)return;
+  const status=$('searchPhotoStatus');
+  const setStatus=t=>{if(status)status.textContent=t};
+  try{
+    setStatus('Leggo il nome dalla foto… la foto resta sul telefono.');
+    let text='';
+    if(typeof TextDetector==='function'){
+      try{const bitmap=await createImageBitmap(file);const blocks=await new TextDetector().detect(bitmap);text=blocks.map(b=>b.rawValue).join(' ')}catch(e){}
+    }
+    if(!queryFromPhotoText(text)){
+      const Tesseract=await loadTesseract();
+      const result=await Tesseract.recognize(file,'ita+eng');
+      text=result?.data?.text||'';
+    }
+    const query=queryFromPhotoText(text);
+    if(!query){setStatus('Non ho letto un nome chiaro. Prova con la parte frontale, ben illuminata, oppure scrivi il nome qui sopra.');return}
+    setStatus('Ho letto: “'+query+'”. Cerco il prodotto…');
+    const input=$('searchInput');if(input)input.value=query;
+    searchProducts(query);
+  }catch(e){setStatus('Lettura foto non riuscita. Scrivi il nome qui sopra oppure aggiungi il prodotto a mano con la foto.')}
+}
 function openWebSearch(query=''){
   openModal(`<div class="modal-head"><div><div class="meta">Beauty case</div><h2>Cerca sul web</h2></div>
     <button class="close" data-action="modal-close">×</button></div>
@@ -3729,6 +3794,11 @@ function openWebSearch(query=''){
         <button class="btn" type="submit">Cerca</button>
       </div>
     </form>
+    <div class="actions" style="margin-top:10px">
+      <label class="btn secondary" for="searchPhotoFile" style="cursor:pointer">📷 Cerca con una foto</label>
+      <input id="searchPhotoFile" class="hidden" type="file" accept="image/*" capture="environment">
+    </div>
+    <div id="searchPhotoStatus" class="tiny" aria-live="polite" style="margin-top:8px"></div>
     <div id="searchResults" aria-live="polite" style="margin-top:14px"></div>`);
   setTimeout(()=>$('searchInput')?.focus(),60);
   if(query)searchProducts(query);else renderSearch();
@@ -4493,6 +4563,9 @@ document.addEventListener('change',event=>{
   else if(id==='scanPhotoFile')processBarcodePhoto(event.target.files[0]);
   else if(id.startsWith('inciPhoto-'))processInciPhoto(event.target.files[0],id.replace('inciPhoto-',''));
   else if(id==='backupFile')importBackup(event.target.files[0]);
+  else if(id==='manualProductPhoto')processProductPhoto(event.target.files[0],'manual');
+  else if(id==='editProductPhoto')processProductPhoto(event.target.files[0],'edit');
+  else if(id==='searchPhotoFile')processSearchPhoto(event.target.files[0]);
   else if(id==='feedFile')importFeedFile(event.target.files[0]);
 });
 document.addEventListener('input',event=>{
@@ -4554,14 +4627,16 @@ document.addEventListener('submit',event=>{
   else if(event.target.id==='manualAddForm'){
     const data=Object.fromEntries(new FormData(event.target).entries());
     if(data.ean&&!validateBarcode(data.ean).valid){toast(validateBarcode(data.ean).message);return}
-    if(addToCollection(normalizeProduct(data))){event.target.reset();setManualForm(false)}
+    if(manualPhotoData)data.immagine=manualPhotoData;
+    if(addToCollection(normalizeProduct(data))){manualPhotoData='';event.target.reset();setManualForm(false)}
   }
   else if(event.target.id==='editForm'){
     const data=Object.fromEntries(new FormData(event.target).entries());
     if(data.ean&&!validateBarcode(data.ean).valid){toast(validateBarcode(data.ean).message);return}
     const source=event.target.dataset.mode==='wishlist'?wishlist:prodotti;
     const index=source.findIndex(p=>String(p.id)===String(event.target.dataset.id));if(index<0)return;
-    source[index]=normalizeProduct({...source[index],...data});saveAll();closeModal();renderAll();toast('Modifiche salvate');
+    if(editPhotoData)data.immagine=editPhotoData;
+    source[index]=normalizeProduct({...source[index],...data});editPhotoData='';saveAll();closeModal();renderAll();toast('Modifiche salvate');
   }
 });
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeModal()});
