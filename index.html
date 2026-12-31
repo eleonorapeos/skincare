@@ -216,8 +216,6 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <input class="hidden" type="file" id="backupFile" accept=".json">
       <div id="manualForm" class="hidden"></div>
     </div>
-    <div id="missingBasics"></div>
-    <div id="shoppingAlerts"></div>
   </section>
 
   <section class="screen" id="screen-scopri" aria-label="Cerca prodotti">
@@ -304,7 +302,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.5</footer>
+  <footer class="app-version">Version 11.6</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -351,7 +349,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.5';
+const APP_VERSION='11.6';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -2201,14 +2199,8 @@ function groupedByBrand(list){
   return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0],'it'));
 }
 function renderCollection(){
-  const alertsRoot=$('shoppingAlerts');if(alertsRoot)alertsRoot.innerHTML=finishingAlertsHtml('prodotti');
   $('tabCollection').classList.toggle('active',collectionTab==='collection');
   $('tabWishlist').classList.toggle('active',collectionTab==='wishlist');
-  const missing=missingBasics();
-  $('missingBasics').innerHTML=missing.length?`<div class="card"><div class="section-head"><div><h2>Ti manca qualcosa?</h2><p>Prima di aggiungere l’ennesimo siero, controlla le basi.</p></div></div>
-    <div class="notice warn">Nella collezione manca: <b>${esc(missing.join(', '))}</b>.</div>
-    <div class="chips wrap">${missing.map(m=>`<button class="chip brand-chip" data-action="missing-search" data-query="${esc(m)}">Cerca ${esc(m.toLowerCase())}</button>`).join('')}</div></div>`
-    :`<div class="card flat"><div class="notice ok" style="margin:0">✓ Hai le tre basi: detergente, crema idratante e protezione solare.</div></div>`;
   const source=collectionTab==='collection'?prodotti:wishlist;
   const brands=['Tutti',...new Set(source.map(p=>p.marca))].sort((a,b)=>a==='Tutti'?-1:b==='Tutti'?1:a.localeCompare(b,'it'));
   const cats=['Tutte',...new Set(source.map(p=>p.tipo))].sort((a,b)=>CATEGORY_ORDER.indexOf(a)-CATEGORY_ORDER.indexOf(b));
