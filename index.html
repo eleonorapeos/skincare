@@ -247,7 +247,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
     <div class="card"><div class="section-head"><div><h2>Prodotti terminati</h2><p>I prodotti che hai avuto e finito. Dai un voto da 1 a 5 e aggiungi una nota.</p></div></div>
     <div id="catalogoList"></div></div>
   </section>
-  <footer class="app-version">Version 11.40</footer>
+  <footer class="app-version">Version 11.41</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -294,7 +294,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.40';
+const APP_VERSION='11.41';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -2273,7 +2273,7 @@ function productCard(p,mode='collection'){
           <span class="simple-product-name">${esc(p.nome)}</span>
         </span>
       </button>
-      <button type="button" data-action="product-finished" data-id="${esc(p.id)}" aria-label="Segna come finito: ${esc(p.marca)} ${esc(p.nome)}" title="Finito" style="flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid #d8bfa8;background:#fffaf3;color:#9c4a2f;font-size:18px;font-weight:800;cursor:pointer">✓</button>
+      <button type="button" data-action="product-finished" data-id="${esc(p.id)}" aria-label="Segna come finito: ${esc(p.marca)} ${esc(p.nome)}" title="Finito" style="flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid #d8bfa8;background:#fffaf3;color:#9c4a2f;font-size:19px;cursor:pointer">🫙</button>
     </article>`;
   }
   const exp=expiryInfo(p),price=parsePrice(p.prezzo);
@@ -2324,7 +2324,7 @@ function renderCatalogo(){
     <textarea data-catalog-note="${i}" rows="2" placeholder="Nota: com’è andata? Lo ricompreresti?" style="width:100%;margin-top:8px">${esc(e.note||'')}</textarea>
     <div class="actions"><button class="btn secondary" data-action="catalog-note-save" data-index="${i}">Salva nota</button>
     <button class="btn" data-action="catalog-readd" data-index="${i}">Riaggiungi al Beauty Case</button></div>
-  </article>`}).join(''):'<div class="empty">Qui finiranno i prodotti che termini. Nel Beauty Case tocca il ✓ a destra di un prodotto.</div>';
+  </article>`}).join(''):'<div class="empty">Qui finiranno i prodotti che termini. Nel Beauty Case tocca il vasetto vuoto 🫙 a destra di un prodotto.</div>';
 }
 
 function macroOf(prod){
@@ -3276,10 +3276,10 @@ function openModal(html){
   document.body.style.overflow='hidden';
 }
 function closeModal(){scanSession++;stopBarcodeStream();revokeInciPhotoUrls();$('modalRoot').innerHTML='';document.body.style.overflow='';const resolve=confirmResolver;confirmResolver=null;resolve?.(false)}
-function confirmModal(title,text,ok='Conferma'){
+function confirmModal(title,text,ok='Conferma',cancel='Annulla'){
   return new Promise(resolve=>{confirmResolver=resolve;
     openModal(`<div class="modal-head"><h2>${esc(title)}</h2><button class="close" data-action="confirm-cancel">×</button></div>
-    <p class="muted">${esc(text)}</p><div class="actions"><button class="btn secondary" data-action="confirm-cancel">Annulla</button>
+    <p class="muted">${esc(text)}</p><div class="actions"><button class="btn secondary" data-action="confirm-cancel">${esc(cancel)}</button>
     <button class="btn" data-action="confirm-ok">${esc(ok)}</button></div>`)});
 }
 function pricesBySize(p){
@@ -4247,7 +4247,7 @@ document.addEventListener('click',async event=>{
     for(const w of['mattina','sera'])setProductDays(id,w,(v==='entrambe'||v===w)?days:[]);
     for(const w of['mattina','sera'])if(routineSel[w].map(String).includes(String(id)))routineMeta[w][id]={...(routineMeta[w][id]||{}),periodChoice:v};
     closeModal();saveAll();renderAll()}
-  else if(action==='product-finished')finishProduct(el.dataset.id);
+  else if(action==='product-finished'){const prod=prodotti.find(x=>String(x.id)===String(el.dataset.id));if(prod&&await confirmModal('Prodotto finito?',prod.marca+' '+prod.nome+' è finito? Passerà in Prodotti terminati, dove potrai dargli un voto e una nota.','Sì','No'))finishProduct(el.dataset.id)}
   else if(action==='catalog-rate'){const e=catalogo[Number(el.dataset.index)];if(e){e.rating=Number(el.dataset.value);saveAll();renderCatalogo()}}
   else if(action==='catalog-note-save'){const i=Number(el.dataset.index),e=catalogo[i],ta=document.querySelector(`[data-catalog-note="${i}"]`);if(e&&ta){e.note=ta.value.trim();saveAll();toast('Nota salvata')}}
   else if(action==='catalog-readd'){const i=Number(el.dataset.index),e=catalogo[i];if(e?.product)openModal(`<div class="modal-head"><div><div class="meta">Prodotti terminati</div><h2>Lo rimetti nel Beauty Case</h2></div><button class="close" data-action="modal-close">×</button></div>
