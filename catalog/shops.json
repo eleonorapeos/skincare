@@ -1,0 +1,108 @@
+{
+ "shops": [
+  {
+   "enabled": true,
+   "name": "Tuttofarma",
+   "origin": "https://www.tuttofarma.it",
+   "maxPerRun": 200
+  },
+  {
+   "enabled": true,
+   "name": "PromoFarma",
+   "origin": "https://www.promofarma.com",
+   "localePath": "/it/",
+   "maxPerRun": 200
+  },
+  {
+   "enabled": false,
+   "name": "Lookfantastic",
+   "origin": "https://www.lookfantastic.it",
+   "note": "Sitemap dichiarata ma AccessDenied il 2026-12-24: catalogo disattivato, resta la ricerca live. Nessun aggiramento."
+  },
+  {
+   "enabled": true,
+   "name": "Farmasave",
+   "origin": "https://www.farmasave.it",
+   "maxPerRun": 100
+  },
+  {
+   "enabled": true,
+   "name": "eFarma",
+   "origin": "https://www.efarma.com",
+   "maxPerRun": 100
+  },
+  {
+   "enabled": true,
+   "name": "Mi-Farma",
+   "origin": "https://www.mi-farma.it",
+   "rootSlug": true,
+   "maxPerRun": 100
+  },
+  {
+   "enabled": true,
+   "name": "1000Farmacie",
+   "origin": "https://www.1000farmacie.it",
+   "maxPerRun": 100
+  },
+  {
+   "enabled": false,
+   "name": "Dr.Max",
+   "origin": "https://www.drmax.it",
+   "note": "Cloudflare blocca sitemap e schede il 2026-12-24 nonostante robots permissivo: disattivato, nessun aggiramento."
+  },
+  {
+   "name": "Douglas",
+   "enabled": false,
+   "maxPerRun": 60,
+   "origin": "https://www.douglas.it",
+   "note": "Robots/sitemap 403 il 2026-12-25: catalogo disattivato, resta la ricerca live/web. Nessun aggiramento."
+  },
+  {
+   "name": "Sephora",
+   "enabled": false,
+   "maxPerRun": 60,
+   "origin": "https://www.sephora.it",
+   "note": "Robots/sitemap 403 il 2026-12-25: catalogo disattivato, resta la ricerca live/web. Nessun aggiramento."
+  },
+  {
+   "name": "Pinalli",
+   "enabled": false,
+   "maxPerRun": 60,
+   "origin": "https://www.pinalli.it",
+   "note": "Robots/sitemap 403 il 2026-12-25: catalogo disattivato, resta la ricerca live/web. Nessun aggiramento."
+  },
+  {
+   "name": "Bottega Verde",
+   "enabled": true,
+   "localePath": "/it-it/",
+   "maxPerRun": 60,
+   "origin": "https://www.bottegaverde.com"
+  },
+  {
+   "name": "Redcare",
+   "enabled": true,
+   "maxPerRun": 60,
+   "origin": "https://www.redcare.it"
+  },
+  {
+   "name": "Marionnaud",
+   "enabled": false,
+   "maxPerRun": 60,
+   "origin": "https://www.marionnaud.it",
+   "note": "Robots/sitemap 403 il 2026-12-25: catalogo disattivato, resta la ricerca live/web. Nessun aggiramento."
+  },
+  {
+   "name": "KIKO",
+   "enabled": true,
+   "localePath": "/it-it/",
+   "maxPerRun": 60,
+   "origin": "https://www.kikocosmetics.com"
+  },
+  {
+   "name": "Yves Rocher",
+   "enabled": true,
+   "maxPerRun": 60,
+   "origin": "https://www.yves-rocher.it"
+  }
+ ]
+}
