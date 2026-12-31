@@ -190,7 +190,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
   <section class="screen active" id="screen-oggi" aria-label="Routine di oggi">
     <div class="card">
       <div class="section-head">
-        <div><h2>Il tuo rituale di oggi</h2><p>La routine pianificata per questa mattina e questa sera.</p></div>
+        <div><h2>Il tuo rituale di oggi</h2><p id="homeSubtitle">La routine pianificata per questa mattina e questa sera.</p></div>
       </div>
       <div id="homeConflicts"></div>
       <div class="routine-period">
@@ -269,7 +269,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Il backup è un file che resta a te: Lumia non lo invia da nessuna parte. Le foto del diario non sono incluse.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.27</footer>
+  <footer class="app-version">Version 11.28</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -315,7 +315,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.27';
+const APP_VERSION='11.28';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -2258,6 +2258,7 @@ function routinePeriodHtml(when){
 }
 function renderHome(){
   const hc=$('homeConflicts');if(hc)hc.innerHTML=conflictNoticeHtml(dayIndexMon());
+  const hs=$('homeSubtitle');if(hs){const dn=['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'][dayIndexMon()];hs.textContent=`Oggi è ${dn}: la skin care scelta per il ${dn}, mattina e sera.`}
   const morning=$('routineListMattina'),evening=$('routineListSera');
   if(morning)morning.innerHTML=routinePeriodHtml('mattina');
   if(evening)evening.innerHTML=routinePeriodHtml('sera');
@@ -2971,7 +2972,6 @@ function renderCalendar(){
   $('calendarList').innerHTML=conflictNoticeHtml()+`
     <div class="week-scroll"><div class="week-grid">${week.map((date,day)=>`
       <div class="week-day ${day===today?'today':''}"><h3>${dayNames[day]}${day===today?' · oggi':''}</h3>
-      <div class="date">${date.getDate()}/${date.getMonth()+1}</div>
       <div class="week-cell" data-drop-day="${day}">${prodotti.filter(p=>calendarDays(p.id).includes(day)).map(p=>chip(p,day)).join('')||'<span class="tiny">Trascina qui un prodotto</span>'}</div></div>`).join('')}</div></div>
     <div class="section-head" style="margin-top:18px"><div><h2>I tuoi prodotti</h2><p>Tieni premuto e trascina un prodotto sul giorno, oppure tocca + per scegliere i giorni.</p></div></div>
     ${prodotti.length?prodotti.map(p=>`<div class="plan-product" data-drag-id="${esc(p.id)}">${thumb(p)}
