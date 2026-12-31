@@ -259,7 +259,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Il backup è un file che resta a te: Lumia non lo invia da nessuna parte. Le foto del diario non sono incluse.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.16</footer>
+  <footer class="app-version">Version 11.17</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -305,7 +305,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.16';
+const APP_VERSION='11.17';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -476,7 +476,7 @@ function classifyProduct(text,categories=[]){
   if(has('crema corpo','body lotion','body cream','olio corpo','body oil','anticellulite','smagliature'))return'Corpo';
   const spfValue=Number((t.match(/\bspf\s?(\d+)\b/)||[])[1]||0);
   if(has('protezione solare','sunscreen','sun cream','crema solare','fotoprotettore','anthelios','uvmune','solare viso','solare')||spfValue>=40)return'Protezione solare';
-  if(has('olio detergente','cleansing oil','balsamo detergente','cleansing balm','detergente oleoso','olio struccante'))return'Detergente oleoso';
+  if(has('olio detergente','cleansing oil','balsamo detergente','cleansing balm','detergente oleoso','olio struccante')||/\bolio\b.*\bdetergente\b|\bdetergente\b.*\bolio\b|olio denso/.test(t))return'Detergente oleoso';
   if(has('schiuma detergente','cleansing foam','foam cleanser','mousse detergente','detergente schiumogeno','spumone'))return'Detergente schiumogeno';
   if(has('detergente leggero','detergente delicato','latte detergente','gel detergente delicato','gentle cleanser','hydrating cleanser'))return'Detergente leggero';
   if(has('struccante','micellare','micellar','makeup remover'))return'Struccante';
@@ -507,7 +507,10 @@ function normalizeCategory(type,title='',trustTitle=false){
   if(t==='crema')return'Crema idratante';
   if(t==='tonico')return'Tonico / Essenza';
   const found=CATEGORY_ORDER.find(c=>norm(c)===t);
-  if(found)return found;
+  if(found){
+    if(['Struccante','Detergente'].includes(found)&&['Detergente oleoso','Detergente schiumogeno','Detergente leggero'].includes(fromTitle))return fromTitle;
+    return found;
+  }
   const fromType=classifyProduct(type+' '+title);
   return fromType!=='Cura viso'?fromType:fromTitle;
 }
