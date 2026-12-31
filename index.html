@@ -304,7 +304,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.3</footer>
+  <footer class="app-version">Version 11.4</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -351,7 +351,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.3';
+const APP_VERSION='11.4';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -411,7 +411,7 @@ function cleanBrand(raw,title=''){
   }
   return brand;
 }
-const CATEGORY_ORDER=['Struccante','Detergente','Esfoliante','Tonico / Essenza','Siero','Trattamento mirato','Contorno occhi','Olio viso','Crema idratante','Maschera','Protezione solare','Labbra','Mani','Piedi','Corpo','Capelli','Makeup','Profumo','Cura viso'];
+const CATEGORY_ORDER=['Struccante','Detergente','Esfoliante','Tonico / Essenza','Siero','Trattamento mirato','Contorno occhi','Olio viso','Crema idratante','Maschera','Protezione solare','Labbra','Mani','Piedi','Corpo','Shampoo','Balsamo capelli','Maschera capelli','Olio capelli','Capelli','Makeup','Profumo','Cura viso'];
 const CATEGORY_GUIDE={
  'Struccante':{when:'sera',amount:'Una noce di prodotto o un dischetto ben imbevuto',how:'Massaggia su pelle asciutta, poi risciacqua e passa al detergente.',freq:'Ogni sera con trucco o SPF resistente'},
  'Detergente':{when:'entrambi',amount:'Una piccola noce',how:'Massaggia 30–60 secondi su pelle umida e risciacqua con acqua tiepida.',freq:'Mattina se serve, sera sempre'},
@@ -428,6 +428,10 @@ const CATEGORY_GUIDE={
  'Mani':{when:'entrambi',amount:'Una nocciola',how:'Massaggia su dorso e palmi, insistendo sulle cuticole.',freq:'Dopo aver lavato le mani e prima di dormire'},
  'Piedi':{when:'sera',amount:'Una noce per piede',how:'Massaggia su piedi puliti, meglio la sera con calzini di cotone.',freq:'Sera o al bisogno'},
  'Corpo':{when:'entrambi',amount:'Secondo la zona',how:'Applica sulla pelle pulita, meglio appena dopo la doccia.',freq:'Quotidiana o secondo etichetta'},
+ 'Shampoo':{when:'entrambi',amount:'Una noce',how:'Massaggia sul cuoio capelluto bagnato e risciacqua bene.',freq:'Secondo necessità'},
+ 'Balsamo capelli':{when:'entrambi',amount:'Secondo lunghezza',how:'Applica sulle lunghezze dopo lo shampoo e risciacqua.',freq:'A ogni lavaggio o secondo etichetta'},
+ 'Maschera capelli':{when:'entrambi',amount:'Secondo lunghezza',how:'Distribuisci sulle lunghezze, lascia in posa secondo etichetta e risciacqua.',freq:'1–2 volte a settimana'},
+ 'Olio capelli':{when:'entrambi',amount:'Poche gocce',how:'Scalda tra le mani e distribuisci sulle punte, senza appesantire le radici.',freq:'Al bisogno'},
  'Capelli':{when:'entrambi',amount:'Secondo lunghezza e tipo',how:'Distribuisci sulle lunghezze evitando di appesantire le radici.',freq:'Secondo etichetta'},
  'Makeup':{when:'mattina',amount:'Poco alla volta',how:'Stratifica gradualmente e sfuma bene i bordi.',freq:'Al bisogno'},
  'Profumo':{when:'entrambi',amount:'1–3 spruzzi',how:'Applica sui punti caldi senza strofinare.',freq:'Al bisogno'},
@@ -498,7 +502,11 @@ function classifyProduct(text,categories=[]){
   if(has('balsamo labbra','lip balm','lip treatment','lip protector','lip regenerator','burrocacao','labbra','lip'))return'Labbra';
   if(has('contorno occhi','eye cream','eye treatment','eye zone','avocado creamy eye'))return'Contorno occhi';
   if(has('eau de parfum','eau de toilette'))return'Profumo';
-  if(has('shampoo','balsamo capelli','conditioner','maschera capelli','olio capelli','hair oil','capelli'))return'Capelli';
+  if(has('olio capelli','olio per capelli','hair oil','hair elixir','elisir capelli'))return'Olio capelli';
+  if(has('maschera capelli','hair mask','masque cheveux'))return'Maschera capelli';
+  if(has('balsamo capelli','conditioner','hair conditioner','apres shampooing'))return'Balsamo capelli';
+  if(has('shampoo','shampoing'))return'Shampoo';
+  if(has('capelli','hair care','haircare'))return'Capelli';
   if(has('crema mani','hand cream','cicaplast mani'))return'Mani';
   if(has('crema piedi','foot cream','talloni'))return'Piedi';
   if(has('crema corpo','body lotion','body cream','olio corpo','body oil','anticellulite','smagliature'))return'Corpo';
@@ -2180,6 +2188,14 @@ function productCard(p,mode='collection'){
       <button class="btn danger" data-action="delete-product" data-id="${esc(p.id)}" data-mode="${mode}">Elimina</button>
     </div></article>`;
 }
+function categoryLabel(tipo){return tipo==='Esfoliante'?'Esfoliante viso':tipo==='Maschera'?'Maschera viso':(tipo||'Cura viso')}
+function groupedByCategory(list){
+  const map=new Map();list.forEach(p=>{const k=p.tipo||'Cura viso';if(!map.has(k))map.set(k,[]);map.get(k).push(p)});
+  return [...map.entries()].sort((a,b)=>{
+    const ia=CATEGORY_ORDER.indexOf(a[0]),ib=CATEGORY_ORDER.indexOf(b[0]);
+    return (ia<0?999:ia)-(ib<0?999:ib)||a[0].localeCompare(b[0],'it');
+  });
+}
 function groupedByBrand(list){
   const map=new Map();list.forEach(p=>{const k=p.marca||'Brand da verificare';if(!map.has(k))map.set(k,[]);map.get(k).push(p)});
   return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0],'it'));
@@ -2198,7 +2214,7 @@ function renderCollection(){
   const cats=['Tutte',...new Set(source.map(p=>p.tipo))].sort((a,b)=>CATEGORY_ORDER.indexOf(a)-CATEGORY_ORDER.indexOf(b));
   if(!brands.includes(productBrand))productBrand='Tutti';if(!cats.includes(productCategory))productCategory='Tutte';
   $('collectionTools').innerHTML=`
-    <label for="collectionSearch">Cerca nella ${collectionTab==='collection'?'collezione':'lista da comprare'}</label>
+    <label for="collectionSearch">Cerca nel ${collectionTab==='collection'?'Beauty case':'lista da comprare'}</label>
     <input id="collectionSearch" placeholder="Brand, prodotto o attivo" value="${esc(productQuery)}">
     <div class="chips" aria-label="Filtra per brand">${brands.map(b=>`<button class="chip ${productBrand===b?'active':''}" data-action="product-brand" data-value="${esc(b)}">${esc(b)}</button>`).join('')}</div>
     <div class="toolbar">
@@ -2219,8 +2235,8 @@ function renderCollection(){
   if(productSort==='priceDesc')list.sort((a,b)=>(parsePrice(b.prezzo)??-1)-(parsePrice(a.prezzo)??-1));
   if(productSort==='expiry')list.sort((a,b)=>(expiryInfo(a)?.days??9999)-(expiryInfo(b)?.days??9999));
   $('collectionList').innerHTML=collectionTab==='wishlist'&&(list.length||wishlist.length)?shoppingListHtml(list)
-    :list.length?groupedByBrand(list).map(([brand,items])=>`
-    <div class="brand-group"><div class="brand-head"><h3>${esc(brand)}</h3><span>${items.length} ${items.length===1?'prodotto':'prodotti'}</span></div>
+    :list.length?groupedByCategory(list).map(([category,items])=>`
+    <div class="brand-group category-group"><div class="brand-head"><h3>${esc(categoryLabel(category))}</h3><span>${items.length} ${items.length===1?'prodotto':'prodotti'}</span></div>
     ${items.map(p=>productCard(p,collectionTab)).join('')}</div>`).join('')
     :`<div class="empty"><span class="symbol">✦</span>${source.length?'Nessun prodotto con questi filtri.':'Qui non c’è ancora nulla.'}<br>
       <button class="btn" data-action="nav" data-screen="scopri" style="margin-top:14px">Scopri un prodotto</button></div>`;
