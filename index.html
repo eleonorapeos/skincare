@@ -190,6 +190,36 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
     </div>
   </section>
 
+  <section class="screen" id="screen-prodotti" aria-label="Beauty case">
+    <div id="onboardingReturnProdotti"></div>
+    <div id="missingBasics"></div>
+    <div id="shoppingAlerts"></div>
+    <div class="card">
+      <div class="section-head">
+        <div><h2>Beauty case</h2><p>I tuoi prodotti, divisi per brand. Entra in routine solo ciò che scegli tu.</p></div>
+      </div>
+      <div class="actions" style="margin:0 0 12px">
+        <button class="btn" data-action="scan-open" data-context="prodotti">▦ Scansiona barcode</button>
+        <button class="btn secondary" data-action="manual-toggle" aria-expanded="false">＋ Aggiungi a mano</button>
+        <button class="btn ghost" data-action="nav" data-screen="scopri">Cerca online</button>
+      </div>
+      <div class="segmented">
+        <button id="tabCollection" data-action="collection-tab" data-tab="collection">Prodotti</button>
+        <button id="tabWishlist" data-action="collection-tab" data-tab="wishlist">Da comprare</button>
+      </div>
+      <div id="collectionTools"></div>
+      <div id="collectionList"></div>
+      <div class="divider"></div>
+      <div class="actions">
+        <button class="btn secondary" data-action="manual-toggle" aria-expanded="false">＋ Aggiungi a mano</button>
+        <button class="btn ghost" data-action="export">Esporta backup</button>
+        <button class="btn ghost" data-action="import-trigger">Importa backup</button>
+      </div>
+      <input class="hidden" type="file" id="backupFile" accept=".json">
+      <div id="manualForm" class="hidden"></div>
+    </div>
+  </section>
+
   <section class="screen" id="screen-scopri" aria-label="Cerca prodotti">
     <div id="onboardingReturnScopri"></div>
     <div class="hero">
@@ -227,36 +257,6 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
         <button class="btn ghost" data-action="manage-sources">Gestisci le fonti</button>
       </div>
       <input class="hidden" type="file" id="feedFile" accept=".xml,.rss,.csv,.tsv,.json,.txt">
-    </div>
-  </section>
-
-  <section class="screen" id="screen-prodotti" aria-label="I tuoi prodotti">
-    <div id="onboardingReturnProdotti"></div>
-    <div id="missingBasics"></div>
-    <div id="shoppingAlerts"></div>
-    <div class="card">
-      <div class="section-head">
-        <div><h2>La tua collezione</h2><p>Il tuo magazzino personale, diviso per brand. Entra in routine solo ciò che scegli tu.</p></div>
-      </div>
-      <div class="actions" style="margin:0 0 12px">
-        <button class="btn" data-action="scan-open" data-context="prodotti">▦ Scansiona barcode</button>
-        <button class="btn secondary" data-action="manual-toggle" aria-expanded="false">＋ Aggiungi a mano</button>
-        <button class="btn ghost" data-action="nav" data-screen="scopri">Cerca online</button>
-      </div>
-      <div class="segmented">
-        <button id="tabCollection" data-action="collection-tab" data-tab="collection">Prodotti</button>
-        <button id="tabWishlist" data-action="collection-tab" data-tab="wishlist">Da comprare</button>
-      </div>
-      <div id="collectionTools"></div>
-      <div id="collectionList"></div>
-      <div class="divider"></div>
-      <div class="actions">
-        <button class="btn secondary" data-action="manual-toggle" aria-expanded="false">＋ Aggiungi a mano</button>
-        <button class="btn ghost" data-action="export">Esporta backup</button>
-        <button class="btn ghost" data-action="import-trigger">Importa backup</button>
-      </div>
-      <input class="hidden" type="file" id="backupFile" accept=".json">
-      <div id="manualForm" class="hidden"></div>
     </div>
   </section>
 
@@ -304,13 +304,13 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.1</footer>
+  <footer class="app-version">Version 11.2</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
   <button class="active" data-action="nav" data-screen="oggi"><span aria-hidden="true">☀</span>Oggi</button>
+  <button data-action="nav" data-screen="prodotti"><span aria-hidden="true">▣</span>Beauty case</button>
   <button data-action="nav" data-screen="scopri"><span aria-hidden="true">⌕</span>Scopri</button>
-  <button data-action="nav" data-screen="prodotti"><span aria-hidden="true">▣</span>Prodotti</button>
   <button data-action="nav" data-screen="calendario"><span aria-hidden="true">▦</span>Calendario</button>
   <button data-action="nav" data-screen="pelle"><span aria-hidden="true">○</span>Pelle</button>
 </nav>
@@ -351,7 +351,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.1';
+const APP_VERSION='11.2';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -3078,7 +3078,7 @@ function renderProfile(){
         <option value="equilibrata" ${prefs.routineStyle==='equilibrata'?'selected':''}>Equilibrata</option>
         <option value="completa" ${prefs.routineStyle==='completa'?'selected':''}>Completa</option></select></div>
     </div>
-    <p class="tiny">I dati restano su questo dispositivo. Puoi esportare un backup dalla sezione Prodotti.</p>`;
+    <p class="tiny">I dati restano su questo dispositivo. Puoi esportare un backup dalla sezione Beauty case.</p>`;
   renderFeedManager();
 }
 function feedStatusHtml(){
