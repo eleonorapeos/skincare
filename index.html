@@ -80,7 +80,7 @@ textarea{min-height:82px;resize:vertical}.form-grid{display:grid;grid-template-c
 .chip{flex:none;border:1px solid var(--line);background:#fff;color:#5f4c45;border-radius:999px;padding:9px 13px;min-height:40px;font-size:13.5px;font-weight:750}
 .chip.active{background:var(--plum);border-color:var(--plum);color:#fff}.chip.brand-chip{background:#f7e9df;color:var(--plum);border-color:#ecd8ca}
 .toolbar{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.toolbar select{padding:11px 12px;border-radius:14px;font-size:14px}
-.brand-group{margin:22px 0}.brand-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px}
+.checklist{list-style:none;padding:0;margin:8px 0 16px}.checklist li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.checklist li>span:first-child{font-weight:700}.checklist .chip{margin-left:auto}.brand-group{margin:22px 0}.brand-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px}
 .brand-head h3{font-family:Georgia,serif;font-size:24px;font-weight:550;margin:0}.brand-head span{color:var(--muted);font-size:13px;text-align:right}
 .product-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:14px;margin:9px 0;box-shadow:var(--shadow-sm)}
 .product-card .thumb.large{width:72px;height:72px;border-radius:20px;font-size:30px}.product-card .btn{padding:10px 12px}
@@ -216,6 +216,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <input class="hidden" type="file" id="backupFile" accept=".json">
       <div id="manualForm" class="hidden"></div>
     </div>
+    <div id="missingBasics"></div>
   </section>
 
   <section class="screen" id="screen-scopri" aria-label="Cerca prodotti">
@@ -302,7 +303,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.6</footer>
+  <footer class="app-version">Version 11.7</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -349,7 +350,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.6';
+const APP_VERSION='11.7';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -409,16 +410,23 @@ function cleanBrand(raw,title=''){
   }
   return brand;
 }
-const CATEGORY_ORDER=['Struccante','Detergente','Esfoliante','Tonico / Essenza','Siero','Trattamento mirato','Contorno occhi','Olio viso','Crema idratante','Maschera','Protezione solare','Labbra','Mani','Piedi','Corpo','Shampoo','Balsamo capelli','Maschera capelli','Olio capelli','Capelli','Makeup','Profumo','Cura viso'];
+const CATEGORY_ORDER=['Struccante','Detergente oleoso','Detergente schiumogeno','Detergente leggero','Detergente','Esfoliante','Tonico / Essenza','Siero','Trattamento mirato','Siero contorno occhi','Crema contorno occhi','Contorno occhi','Olio viso','Crema viso giorno','Crema viso notte','Crema idratante','Maschera','Protezione solare','Labbra','Mani','Piedi','Corpo','Shampoo','Balsamo capelli','Maschera capelli','Olio capelli','Capelli','Makeup','Profumo','Cura viso'];
 const CATEGORY_GUIDE={
  'Struccante':{when:'sera',amount:'Una noce di prodotto o un dischetto ben imbevuto',how:'Massaggia su pelle asciutta, poi risciacqua e passa al detergente.',freq:'Ogni sera con trucco o SPF resistente'},
+ 'Detergente oleoso':{when:'sera',amount:'Una noce',how:'Massaggia su pelle asciutta per sciogliere trucco e SPF, emulsiona con acqua e risciacqua. È il primo passo della doppia detersione serale.',freq:'Ogni sera'},
+ 'Detergente schiumogeno':{when:'sera',amount:'Una noce di schiuma',how:'Massaggia sulla pelle umida dopo il detergente oleoso e risciacqua: è il secondo passo della doppia detersione.',freq:'Ogni sera'},
+ 'Detergente leggero':{when:'mattina',amount:'Una piccola noce',how:'Detersione delicata del mattino: massaggia brevemente su pelle umida e risciacqua.',freq:'Ogni mattina'},
  'Detergente':{when:'entrambi',amount:'Una piccola noce',how:'Massaggia 30–60 secondi su pelle umida e risciacqua con acqua tiepida.',freq:'Mattina se serve, sera sempre'},
  'Esfoliante':{when:'sera',amount:'Poche gocce o un velo sottile',how:'Applica dopo la detersione, evitando contorno occhi e labbra. Non abbinare altri attivi forti.',freq:'1–3 sere a settimana, secondo tolleranza'},
  'Tonico / Essenza':{when:'entrambi',amount:'3–5 gocce',how:'Picchietta con le mani sulla pelle ancora leggermente umida.',freq:'Mattina e/o sera'},
  'Siero':{when:'entrambi',amount:'2–4 gocce',how:'Distribuisci su viso e collo prima della crema. Aspetta che si assorba.',freq:'Una o due volte al giorno'},
  'Trattamento mirato':{when:'sera',amount:'Un velo solo dove serve',how:'Applica sulle zone interessate, senza stratificare altri trattamenti aggressivi.',freq:'Secondo tolleranza'},
+ 'Siero contorno occhi':{when:'sera',amount:'Una goccia per occhio',how:'Picchietta delicatamente lungo l’osso orbitale, la sera prima della crema notte.',freq:'Ogni sera'},
+ 'Crema contorno occhi':{when:'mattina',amount:'Un chicco di riso per occhio',how:'Picchietta delicatamente con l’anulare lungo l’osso orbitale.',freq:'Ogni mattina'},
  'Contorno occhi':{when:'entrambi',amount:'Un chicco di riso per occhio',how:'Picchietta delicatamente con l’anulare lungo l’osso orbitale.',freq:'Mattina e sera'},
  'Olio viso':{when:'sera',amount:'2–3 gocce',how:'Scalda tra le mani e premi sulla pelle come ultimo passaggio serale.',freq:'Sera, secondo necessità'},
+ 'Crema viso giorno':{when:'mattina',amount:'Una nocciola',how:'Massaggia su viso e collo al mattino, prima della protezione solare.',freq:'Ogni mattina'},
+ 'Crema viso notte':{when:'sera',amount:'Una nocciola abbondante',how:'Crema più ricca della sera: massaggia su viso e collo come ultimo passaggio.',freq:'Ogni sera'},
  'Crema idratante':{when:'entrambi',amount:'Una nocciola',how:'Massaggia su viso e collo per sigillare sieri ed essenze.',freq:'Mattina e sera'},
  'Maschera':{when:'sera',amount:'Strato uniforme',how:'Lascia in posa secondo etichetta, poi rimuovi e idrata.',freq:'1–2 volte a settimana'},
  'Protezione solare':{when:'mattina',amount:'Due dita di prodotto per viso e collo',how:'Ultimo passaggio del mattino. Riapplica ogni due ore al sole e dopo bagno o sudore.',freq:'Ogni mattina'},
@@ -498,7 +506,9 @@ function classifyProduct(text,categories=[]){
   // also exfoliates, and an SPF lip balm is a lip product, not sunscreen.
   if(has('rossetto','lipstick','lip gloss','fondotinta','foundation','bb cream','cc cream','mascara','blush','bronzer','correttore','concealer','eyeliner','ombretto','makeup','make up'))return'Makeup';
   if(has('balsamo labbra','lip balm','lip treatment','lip protector','lip regenerator','burrocacao','labbra','lip'))return'Labbra';
-  if(has('contorno occhi','eye cream','eye treatment','eye zone','avocado creamy eye'))return'Contorno occhi';
+  if(has('siero contorno occhi','eye serum','serum occhi','siero occhi'))return'Siero contorno occhi';
+  if(has('crema contorno occhi','eye cream','avocado creamy eye'))return'Crema contorno occhi';
+  if(has('contorno occhi','eye treatment','eye zone'))return'Contorno occhi';
   if(has('eau de parfum','eau de toilette'))return'Profumo';
   if(has('olio capelli','olio per capelli','hair oil','hair elixir','elisir capelli'))return'Olio capelli';
   if(has('maschera capelli','hair mask','masque cheveux'))return'Maschera capelli';
@@ -510,8 +520,11 @@ function classifyProduct(text,categories=[]){
   if(has('crema corpo','body lotion','body cream','olio corpo','body oil','anticellulite','smagliature'))return'Corpo';
   const spfValue=Number((t.match(/\bspf\s?(\d+)\b/)||[])[1]||0);
   if(has('protezione solare','sunscreen','sun cream','crema solare','fotoprotettore','anthelios','uvmune','solare viso','solare')||spfValue>=40)return'Protezione solare';
-  if(has('struccante','micellare','micellar','cleansing balm','balsamo detergente','olio detergente','cleansing oil','makeup remover'))return'Struccante';
-  if(has('detergente','cleanser','cleansing foam','foam cleanser','spumone','mousse detergente','gel nettoyant','schiuma detergente','sapone viso','face wash'))return'Detergente';
+  if(has('olio detergente','cleansing oil','balsamo detergente','cleansing balm','detergente oleoso','olio struccante'))return'Detergente oleoso';
+  if(has('schiuma detergente','cleansing foam','foam cleanser','mousse detergente','detergente schiumogeno','spumone'))return'Detergente schiumogeno';
+  if(has('detergente leggero','detergente delicato','latte detergente','gel detergente delicato','gentle cleanser','hydrating cleanser'))return'Detergente leggero';
+  if(has('struccante','micellare','micellar','makeup remover'))return'Struccante';
+  if(has('detergente','cleanser','gel nettoyant','sapone viso','face wash'))return'Detergente';
   if(has('maschera viso','face mask','sheet mask','maschera in tessuto','sleeping mask','mask'))return'Maschera';
   if(has('tonico','toner','essence','essenza viso','lozione tonica','facial mist','acqua termale'))return'Tonico / Essenza';
   if(has('siero','serum','ampoule','booster','elixir','gocce viso'))return'Siero';
@@ -519,6 +532,8 @@ function classifyProduct(text,categories=[]){
   if(has('concentrato','concentrate'))return'Siero';
   if(has('esfoliante','exfoliant','peeling','scrub','luce liquida','milk peel','gommage'))return'Esfoliante';
   if(has('trattamento mirato','spot treatment','anti imperfezioni','anti blemish','patch brufoli','acne treatment','effaclar duo','pasta purificante'))return'Trattamento mirato';
+  if(has('crema notte','crema viso notte','night cream','crema ricca notte','sleeping cream'))return'Crema viso notte';
+  if(has('crema giorno','crema viso giorno','day cream','crema idratante giorno'))return'Crema viso giorno';
   if(has('crema idratante','moisturizer','moisturiser','face cream','crema viso','gel crema','gel cream','lotion','balm','baume','balsamo viso','balsamo riparatore','barrier repair','cloud cream','ultra facial','crema notte','night cream','day cream','crema','cream'))return'Crema idratante';
   // Acid actives alone (no named form) still signal an exfoliant.
   if(has('acido salicilico','acido glicolico','acido mandelico','salicylic acid','glycolic acid'))return'Esfoliante';
@@ -1848,6 +1863,42 @@ function missingBasics(){
   const basics=['Detergente','Crema idratante','Protezione solare'];
   return basics.filter(t=>!prodotti.some(p=>p.tipo===t));
 }
+function productText(p){return norm([p?.tipo,p?.nome,p?.marca,p?.attivi,p?.note].filter(Boolean).join(' '))}
+function routineChecklist(list=prodotti){
+  const items=Array.isArray(list)?list:[];
+  const hasType=(...types)=>items.some(p=>types.includes(p.tipo));
+  const hasText=(re,...types)=>items.some(p=>(!types.length||types.includes(p.tipo))&&re.test(productText(p)));
+  const item=(label,ok,note='',optional=false,verify=false)=>({label,status:ok?'hai':verify?'verifica':optional?'facoltativo':'manca',note});
+  const genericCleanser=hasType('Detergente');
+  const genericCream=hasType('Crema idratante');
+  const genericEye=hasType('Contorno occhi');
+  return {
+    mattina:[
+      item('Detergente leggero',hasType('Detergente leggero')||hasText(/detergente (leggero|delicato)|latte detergente|gentle cleanser|hydrating cleanser/),'Detersione delicata del mattino',false,genericCleanser),
+      item('Tonico',hasType('Tonico / Essenza')),
+      item('Siero',hasType('Siero'),'Facoltativo al mattino',true),
+      item('Crema contorno occhi',hasType('Crema contorno occhi')||hasText(/crema contorno occhi|eye cream/),'',false,genericEye),
+      item('Crema idratante viso (giorno)',hasType('Crema viso giorno')||hasText(/crema (viso )?giorno|day cream/),'Prima della protezione solare',false,genericCream),
+      item('Protezione solare',hasType('Protezione solare'),'Ultimo passaggio del mattino')
+    ],
+    sera:[
+      item('Detergente oleoso (doppia detersione 1/2)',hasType('Detergente oleoso','Struccante')||hasText(/olio detergente|cleansing oil|balsamo detergente|cleansing balm/),'Scioglie trucco e SPF'),
+      item('Detergente schiumogeno (doppia detersione 2/2)',hasType('Detergente schiumogeno')||hasText(/schiuma detergente|cleansing foam|foam cleanser|mousse detergente/),'Dopo il detergente oleoso',false,genericCleanser),
+      item('Tonico',hasType('Tonico / Essenza'),'Lo stesso del mattino va benissimo'),
+      item('Scrub esfoliante',hasType('Esfoliante')||hasText(/scrub|esfoliante|peeling|gommage/),'Massimo una volta a settimana',true),
+      item('Siero',hasType('Siero')),
+      item('Siero contorno occhi',hasType('Siero contorno occhi')||hasText(/siero contorno occhi|eye serum|siero occhi/),'',false,genericEye),
+      item('Crema viso notte',hasType('Crema viso notte')||hasText(/crema (viso )?notte|night cream/),'Più ricca di quella giorno',false,genericCream)
+    ]
+  };
+}
+function routineChecklistHtml(){
+  const check=routineChecklist(prodotti);
+  const group=(title,items)=>`<div><h3>${title}</h3><ul class="checklist">${items.map(x=>`<li><span>${x.status==='hai'?'✓':x.status==='verifica'?'?':x.status==='facoltativo'?'○':'✕'}</span><span><b>${esc(x.label)}</b>${x.note?` <small>${esc(x.note)}</small>`:''}<br><small>${x.status==='hai'?'Nel Beauty case':x.status==='verifica'?'Hai un prodotto generico: controlla la categoria da Modifica':x.status==='facoltativo'?'Facoltativo: non conta come mancante':'Manca nel Beauty case'}</small></span>${x.status==='manca'?`<button class="chip brand-chip" data-action="missing-search" data-query="${esc(x.label)}">Cerca</button>`:''}</li>`).join('')}</ul></div>`;
+  return `<div class="card"><div class="section-head"><div><h2>Ti manca qualcosa?</h2><p>Controllo sulla routine completa mattina e sera, in base ai prodotti nel Beauty case.</p></div></div>
+  ${group('☀ Mattina',check.mattina)}${group('☾ Sera',check.sera)}
+  <p class="tiny">Il tonico può essere lo stesso mattina e sera. Siero del mattino e scrub sono facoltativi nel conteggio: lo scrub va usato massimo una volta a settimana. Se hai categorie generiche come “Detergente” o “Crema idratante”, Lumia le segna da verificare invece di indovinare.</p></div>`;
+}
 function routineScoreParts(){
   const warns=warningsFor(activeRoutineProducts('mattina'),'mattina').length+warningsFor(activeRoutineProducts('sera'),'sera').length;
   const hasRoutine=activeRoutineProducts('mattina').length||activeRoutineProducts('sera').length;
@@ -2199,6 +2250,7 @@ function groupedByBrand(list){
   return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0],'it'));
 }
 function renderCollection(){
+  const missingRoot=$('missingBasics');if(missingRoot)missingRoot.innerHTML=routineChecklistHtml();
   $('tabCollection').classList.toggle('active',collectionTab==='collection');
   $('tabWishlist').classList.toggle('active',collectionTab==='wishlist');
   const source=collectionTab==='collection'?prodotti:wishlist;
