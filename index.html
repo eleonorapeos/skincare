@@ -245,7 +245,11 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Il backup è un file che resta a te: Lumia non lo invia da nessuna parte. Le foto del diario non sono incluse.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.31</footer>
+  <section class="screen" id="screen-catalogo" aria-label="Catalogo">
+    <div class="card"><div class="section-head"><div><h2>Catalogo</h2><p>I prodotti che hai avuto e finito. Dai un voto da 1 a 5 e aggiungi una nota.</p></div></div>
+    <div id="catalogoList"></div></div>
+  </section>
+  <footer class="app-version">Version 11.32</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -253,6 +257,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
   <button data-action="nav" data-screen="prodotti"><span aria-hidden="true"><svg viewBox="0 0 64 64" width="24" height="24" style="display:block;margin:0 auto"><path d="M22 18v-4a10 10 0 0 1 20 0v4" fill="none" stroke="#9c4a2f" stroke-width="5"/><rect x="8" y="18" width="48" height="38" rx="10" fill="#b85c38"/><rect x="8" y="18" width="48" height="14" rx="7" fill="#c96f4a"/><rect x="27" y="29" width="10" height="8" rx="2" fill="#fff3e4"/><text x="32" y="52" text-anchor="middle" font-family="'Snell Roundhand','Apple Chancery',cursive" font-style="italic" font-size="15" fill="#fff3e4">L</text></svg></span>Il mio Beauty Case</button>
   <button data-action="nav" data-screen="calendario"><span aria-hidden="true">▦</span>Calendario</button>
   <button data-action="nav" data-screen="pelle"><span aria-hidden="true">○</span>Pelle</button>
+  <button data-action="nav" data-screen="catalogo"><span aria-hidden="true">★</span>Catalogo</button>
 </nav>
 <div id="bootBanner" class="hidden" role="alert" style="position:fixed;z-index:70;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));background:#fff0ee;color:#a33b3b;border:1px solid #f0cbc6;border-radius:18px;padding:14px 16px;line-height:1.45;box-shadow:0 18px 45px rgba(156,74,47,.18)">
   <b>Lumia non si è avviata del tutto.</b> Tocca Ricarica: i tuoi dati restano sul dispositivo.<div id="bootError" style="font-size:12px;margin-top:6px"></div>
@@ -291,7 +296,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.31';
+const APP_VERSION='11.32';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -401,6 +406,7 @@ let diary=readJSON('skincareDiario',null);
 let lightMode=readJSON('skincareLightMode',null);
 let shopping=normalizeShopping(readJSON('skincareSpesa',null));
 let checklistRejected=readJSON('skincareChecklistRejected',{});
+let catalogo=readJSON('skincareCatalogo',[]);if(!Array.isArray(catalogo))catalogo=[];
 let diaryPhotos={};
 let diaryDraft=null;
 let diaryRange=30;
@@ -747,6 +753,7 @@ function saveAll(){
   localStorage.setItem('skincareLightMode',JSON.stringify(lightMode));
   localStorage.setItem('skincareSpesa',JSON.stringify(shopping));
   localStorage.setItem('skincareChecklistRejected',JSON.stringify(checklistRejected));
+  localStorage.setItem('skincareCatalogo',JSON.stringify(catalogo));
   if(feedMeta)localStorage.setItem('skincareFeedMeta',JSON.stringify(feedMeta));else localStorage.removeItem('skincareFeedMeta');}catch(e){/* storage blocked/full: keep the app usable in memory */}
   idbSet('state',{updatedAt:at,prodotti,routineSel,pelle,wishlist,checks,recentSearches,prefs,feedMeta,onboarding,routineMeta,plannedActives,diary,lightMode,shopping});
 }
@@ -2250,6 +2257,7 @@ function productCard(p,mode='collection'){
         </span>
         <span class="simple-product-arrow" aria-hidden="true">›</span>
       </button>
+      <button type="button" class="btn secondary" style="margin-top:8px" data-action="product-finished" data-id="${esc(p.id)}">Finito</button>
     </article>`;
   }
   const exp=expiryInfo(p),price=parsePrice(p.prezzo);
@@ -2278,6 +2286,29 @@ function groupedByCategory(list){
 function groupedByBrand(list){
   const map=new Map();list.forEach(p=>{const k=p.marca||'Brand da verificare';if(!map.has(k))map.set(k,[]);map.get(k).push(p)});
   return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0],'it'));
+}
+function catalogKey(p){return norm((p.marca||'')+' '+(p.nome||''))}
+function finishProduct(id){
+  const p=prodotti.find(x=>String(x.id)===String(id));if(!p)return;
+  const key=catalogKey(p);let entry=catalogo.find(e=>e.key===key);
+  if(entry){entry.count=(entry.count||1)+1;entry.finishedAt=new Date().toISOString();entry.product={...p}}
+  else catalogo.unshift({key,count:1,rating:0,note:'',finishedAt:new Date().toISOString(),product:{...p}});
+  prodotti=prodotti.filter(x=>String(x.id)!==String(id));
+  for(const w of['mattina','sera']){routineSel[w]=routineSel[w].filter(x=>String(x)!==String(id));if(routineMeta[w])delete routineMeta[w][id]}
+  saveAll();renderAll();toast('Spostato nel Catalogo: dai un voto quando vuoi');
+}
+function renderCatalogo(){
+  const root=$('catalogoList');if(!root)return;
+  root.innerHTML=catalogo.length?catalogo.map((e,i)=>{const p=e.product||{};return `<article class="product-card simple-product">
+    <div style="display:flex;gap:12px;align-items:center">${thumb(p,true)}
+    <div style="flex:1"><div class="meta">${esc(p.marca||'')} · ${esc(categoryLabel(p.tipo))}${p.ml?' · '+esc(p.ml):''}</div>
+    <div class="simple-product-name">${esc(p.nome||'')}</div>
+    <div class="tiny">Finiti dall’inizio: <b>${e.count||1}</b></div></div></div>
+    <div style="margin-top:10px" role="radiogroup" aria-label="Voto da 1 a 5">${[1,2,3,4,5].map(n=>`<button type="button" data-action="catalog-rate" data-index="${i}" data-value="${n}" aria-label="Voto ${n}" style="border:0;background:none;font-size:28px;cursor:pointer;color:${n<=(e.rating||0)?'#b85c38':'#d8c3b2'}">★</button>`).join('')}<span class="tiny">${e.rating?e.rating+'/5':'Nessun voto'}</span></div>
+    <textarea data-catalog-note="${i}" rows="2" placeholder="Nota: com’è andata? Lo ricompreresti?" style="width:100%;margin-top:8px">${esc(e.note||'')}</textarea>
+    <div class="actions"><button class="btn secondary" data-action="catalog-note-save" data-index="${i}">Salva nota</button>
+    <button class="btn" data-action="catalog-readd" data-index="${i}">Riaggiungi al Beauty Case</button></div>
+  </article>`}).join(''):'<div class="empty">Qui finiranno i prodotti che termini. Nel Beauty Case tocca “Finito” accanto a un prodotto.</div>';
 }
 function renderCollection(){
   collectionTab='collection';
@@ -4074,7 +4105,7 @@ function renderAll(){
   safeRender('header',renderHeader);safeRender('onboarding',renderOnboarding);
   safeRender('home',renderHome);safeRender('collection',renderCollection);
   safeRender('calendar',renderCalendar);safeRender('profile',renderProfile);
-  safeRender('diary',renderDiary);safeRender('search',renderSearch);
+  safeRender('diary',renderDiary);safeRender('catalogo',renderCatalogo);safeRender('search',renderSearch);
 }
 function navigate(next){
   screen=next;
@@ -4109,7 +4140,7 @@ function addToWishlist(product){
   saveAll();renderAll();toast('Aggiunto a “Da comprare”');return true;
 }
 function exportBackup(){
-  const data={app:'Lumia',version:APP_VERSION,exportedAt:new Date().toISOString(),prodotti,routineSel,pelle,wishlist,checks,prefs,recentSearches,onboarding,routineMeta,plannedActives,diary:diaryBackupData(diary),diaryPhotosIncluded:false,lightMode:normalizeLightMode(lightMode),shopping:normalizeShopping(shopping),checklistRejected};
+  const data={app:'Lumia',version:APP_VERSION,exportedAt:new Date().toISOString(),prodotti,routineSel,pelle,wishlist,checks,prefs,recentSearches,onboarding,routineMeta,plannedActives,diary:diaryBackupData(diary),diaryPhotosIncluded:false,lightMode:normalizeLightMode(lightMode),shopping:normalizeShopping(shopping),checklistRejected,catalogo};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.download='lumia-backup-'+todayKey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Backup esportato (foto del diario escluse, restano sul dispositivo)');
 }
@@ -4129,6 +4160,7 @@ async function importBackup(file){
     lightMode=normalizeLightMode(data.lightMode||lightMode);
     shopping=normalizeShopping(data.shopping||shopping);
     checklistRejected=(data.checklistRejected&&typeof data.checklistRejected==='object')?data.checklistRejected:{};
+    catalogo=Array.isArray(data.catalogo)?data.catalogo:catalogo;
     if(!Array.isArray(pelle.evita))pelle.evita=[];
     saveAll();closeModal();renderAll();toast('Backup importato: '+prodotti.length+' prodotti');
   }catch(e){toast('Backup non valido')}
@@ -4151,6 +4183,10 @@ document.addEventListener('click',async event=>{
       saveAll();renderAll();openChecklistStep(el.dataset.period,el.dataset.index);
     }
   }
+  else if(action==='product-finished')finishProduct(el.dataset.id);
+  else if(action==='catalog-rate'){const e=catalogo[Number(el.dataset.index)];if(e){e.rating=Number(el.dataset.value);saveAll();renderCatalogo()}}
+  else if(action==='catalog-note-save'){const i=Number(el.dataset.index),e=catalogo[i],ta=document.querySelector(`[data-catalog-note="${i}"]`);if(e&&ta){e.note=ta.value.trim();saveAll();toast('Nota salvata')}}
+  else if(action==='catalog-readd'){const e=catalogo[Number(el.dataset.index)];if(e?.product){prodotti.push(normalizeProduct({...e.product,id:Date.now()+Math.random()}));saveAll();renderAll();toast('Riaggiunto al Beauty Case')}}
   else if(action==='calendar-assign')openAssignProduct(el.dataset.id);
   else if(action==='calendar-remove')setCalendarDays(el.dataset.id,calendarDays(el.dataset.id).filter(d=>d!==Number(el.dataset.day)));
   else if(action==='skin-test-toggle'){skinTestOpen=!skinTestOpen;renderProfile()}
