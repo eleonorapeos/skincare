@@ -80,7 +80,7 @@ textarea{min-height:82px;resize:vertical}.form-grid{display:grid;grid-template-c
 .chip{flex:none;border:1px solid var(--line);background:#fff;color:#5f4c45;border-radius:999px;padding:9px 13px;min-height:40px;font-size:13.5px;font-weight:750}
 .chip.active{background:var(--plum);border-color:var(--plum);color:#fff}.chip.brand-chip{background:#f7e9df;color:var(--plum);border-color:#ecd8ca}
 .toolbar{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.toolbar select{padding:11px 12px;border-radius:14px;font-size:14px}
-.checklist{list-style:none;padding:0;margin:8px 0 16px}.checklist li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.checklist li>span:first-child{font-weight:700}.checklist .chip{margin-left:auto}.brand-group{margin:22px 0}.brand-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px}
+.routine-visual{background:#eef6f3;border-radius:18px;padding:14px;margin:14px 0}.routine-visual h3{text-align:center;letter-spacing:.08em;text-transform:uppercase}.step-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.step-tile{position:relative;border:1px solid transparent;background:rgba(255,255,255,.55);border-radius:14px;padding:22px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#8a8a8a;cursor:pointer;font:inherit}.step-tile .step-icon{width:44px;height:54px;fill:#b9b9b9}.step-tile.hai{color:#276749;background:#e3f2e8}.step-tile.hai .step-icon{fill:#4c9a6c}.step-tile.verifica{color:#8a6d1f;background:#fbf3d9}.step-tile.verifica .step-icon{fill:#d9b84a}.step-tile.facoltativo{border-style:dashed;border-color:#bbb}.step-number{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:18px;height:18px;border:1px solid currentColor;border-radius:50%;font-size:11px;line-height:18px}.step-label{font-size:11px;font-weight:700;text-transform:uppercase;text-align:center;line-height:1.25}.step-state{font-size:11px}.step-detail{display:flex;justify-content:center;padding:10px;color:#8a8a8a}.step-detail .step-icon{width:72px;height:88px;fill:#b9b9b9}.step-detail.hai{color:#276749}.step-detail.hai .step-icon{fill:#4c9a6c}.step-detail.verifica .step-icon{fill:#d9b84a}.brand-group{margin:22px 0}.brand-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px}
 .brand-head h3{font-family:Georgia,serif;font-size:24px;font-weight:550;margin:0}.brand-head span{color:var(--muted);font-size:13px;text-align:right}
 .product-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:14px;margin:9px 0;box-shadow:var(--shadow-sm)}
 .product-card .thumb.large{width:72px;height:72px;border-radius:20px;font-size:30px}.product-card .btn{padding:10px 12px}
@@ -303,7 +303,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.7</footer>
+  <footer class="app-version">Version 11.8</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -350,7 +350,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.7';
+const APP_VERSION='11.8';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -1892,12 +1892,58 @@ function routineChecklist(list=prodotti){
     ]
   };
 }
+const STEP_INFO={
+ 'Detergente leggero':{icon:'pump',text:'Al mattino rimuove sebo e residui della notte senza aggredire la pelle. Massaggia brevemente su pelle umida e risciacqua con acqua tiepida.'},
+ 'Tonico':{icon:'bottle',text:'Dopo la detersione riequilibra e prepara la pelle ai passaggi successivi. Picchiettalo con le mani sulla pelle ancora leggermente umida. Può essere lo stesso mattina e sera.'},
+ 'Siero':{icon:'dropper',text:'È il passaggio mirato: poche gocce dopo il tonico e prima della crema, scelte in base all’obiettivo della pelle. Al mattino è facoltativo.'},
+ 'Crema contorno occhi':{icon:'tube',text:'Al mattino idrata e protegge la zona delicata del contorno occhi. Ne basta un chicco di riso per occhio, picchiettato con l’anulare lungo l’osso orbitale.'},
+ 'Crema idratante viso (giorno)':{icon:'jar',text:'Al mattino sigilla tonico e siero e mantiene la pelle idratata durante il giorno. Va prima della protezione solare.'},
+ 'Protezione solare':{icon:'sun',text:'Ultimo passaggio del mattino, ogni giorno. Per viso e collo servono circa due dita di prodotto; riapplica ogni due ore al sole e dopo bagno o sudore.'},
+ 'Detergente oleoso (doppia detersione 1/2)':{icon:'bottle',text:'Primo passo della doppia detersione serale: massaggiato su pelle asciutta scioglie trucco, protezione solare e sebo. Emulsiona con un po’ d’acqua e risciacqua.'},
+ 'Detergente schiumogeno (doppia detersione 2/2)':{icon:'pump',text:'Secondo passo della doppia detersione: sulla pelle umida rimuove i residui del detergente oleoso e le impurità rimaste. Massaggia circa un minuto e risciacqua.'},
+ 'Scrub esfoliante':{icon:'tube',text:'Aiuta a rimuovere le cellule morte e a rendere la pelle più liscia, ma va usato massimo una volta a settimana e mai insieme ad altri attivi forti la stessa sera.'},
+ 'Siero contorno occhi':{icon:'dropper',text:'La sera tratta in modo mirato il contorno occhi con una texture leggera. Una goccia per occhio, picchiettata delicatamente prima della crema notte.'},
+ 'Crema viso notte':{icon:'jar',text:'Ultimo passaggio della sera: solitamente più ricca della crema giorno, nutre e sostiene la barriera cutanea durante la notte.'}
+};
+function stepIcon(kind){
+  const shapes={
+    bottle:'<rect x="17" y="6" width="10" height="7" rx="2"/><path d="M15 17c0-3 3-4 7-4s7 1 7 4v27c0 3-2 5-5 5h-4c-3 0-5-2-5-5z"/>',
+    pump:'<path d="M20 5h12v4h-7v6h-5z"/><path d="M14 24c0-5 4-8 8-8s8 3 8 8v20c0 3-2 5-5 5h-6c-3 0-5-2-5-5z"/>',
+    tube:'<path d="M14 6h16l-2 34H16z"/><rect x="17" y="40" width="10" height="6" rx="1"/>',
+    jar:'<rect x="8" y="18" width="28" height="8" rx="3"/><path d="M8 28h28v13c0 4-3 7-7 7H15c-4 0-7-3-7-7z"/>',
+    dropper:'<rect x="18" y="5" width="8" height="9" rx="3"/><path d="M20 14h4l2 8H18z"/><path d="M16 26h12v18c0 3-2 5-5 5h-2c-3 0-5-2-5-5z"/>',
+    sun:'<circle cx="22" cy="26" r="10"/><path d="M22 6v6M22 40v6M2 26h6M36 26h6M8 12l4 4M32 36l4 4M36 12l-4 4M12 36l-4 4" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/>'
+  };
+  return `<svg class="step-icon" viewBox="0 0 44 54" aria-hidden="true">${shapes[kind]||shapes.bottle}</svg>`;
+}
 function routineChecklistHtml(){
   const check=routineChecklist(prodotti);
-  const group=(title,items)=>`<div><h3>${title}</h3><ul class="checklist">${items.map(x=>`<li><span>${x.status==='hai'?'✓':x.status==='verifica'?'?':x.status==='facoltativo'?'○':'✕'}</span><span><b>${esc(x.label)}</b>${x.note?` <small>${esc(x.note)}</small>`:''}<br><small>${x.status==='hai'?'Nel Beauty case':x.status==='verifica'?'Hai un prodotto generico: controlla la categoria da Modifica':x.status==='facoltativo'?'Facoltativo: non conta come mancante':'Manca nel Beauty case'}</small></span>${x.status==='manca'?`<button class="chip brand-chip" data-action="missing-search" data-query="${esc(x.label)}">Cerca</button>`:''}</li>`).join('')}</ul></div>`;
-  return `<div class="card"><div class="section-head"><div><h2>Ti manca qualcosa?</h2><p>Controllo sulla routine completa mattina e sera, in base ai prodotti nel Beauty case.</p></div></div>
-  ${group('☀ Mattina',check.mattina)}${group('☾ Sera',check.sera)}
-  <p class="tiny">Il tonico può essere lo stesso mattina e sera. Siero del mattino e scrub sono facoltativi nel conteggio: lo scrub va usato massimo una volta a settimana. Se hai categorie generiche come “Detergente” o “Crema idratante”, Lumia le segna da verificare invece di indovinare.</p></div>`;
+  const group=(title,period,items)=>`<div class="routine-visual"><h3>${title}</h3><div class="step-grid">${items.map((x,i)=>{
+    const info=STEP_INFO[x.label]||{icon:'bottle'};
+    const state=x.status==='hai'?'presente':x.status==='verifica'?'da verificare':x.status==='facoltativo'?'facoltativo':'mancante';
+    return `<button type="button" class="step-tile ${x.status}" data-action="checklist-step" data-period="${period}" data-index="${i}" aria-label="${esc(x.label)}: ${state}. Tocca per la spiegazione">
+      <span class="step-number">${i+1}</span>${stepIcon(info.icon)}
+      <span class="step-label">${esc(x.label)}</span>
+      <span class="step-state">${x.status==='hai'?'✓ Nel Beauty case':x.status==='verifica'?'? Da verificare':x.status==='facoltativo'?'Facoltativo':'Manca'}</span>
+    </button>`}).join('')}</div></div>`;
+  return `<div class="card"><div class="section-head"><div><h2>Ti manca qualcosa?</h2><p>La tua routine passo per passo: in verde i prodotti confermati nel Beauty case, in grigio quelli mancanti. Tocca un disegnino per la spiegazione del passaggio.</p></div></div>
+  ${group('☀ Mattina','mattina',check.mattina)}${group('☾ Sera','sera',check.sera)}
+  <p class="tiny">Il tonico può essere lo stesso mattina e sera. Siero del mattino e scrub sono facoltativi nel conteggio: lo scrub va usato massimo una volta a settimana. In giallo tenue i passaggi da verificare, quando hai una categoria generica come “Detergente” o “Crema idratante”.</p></div>`;
+}
+function openChecklistStep(period,index){
+  const check=routineChecklist(prodotti);
+  const x=check[period]?.[Number(index)];if(!x)return;
+  const info=STEP_INFO[x.label]||{icon:'bottle',text:x.note||''};
+  const status=x.status==='hai'?'✓ Questo prodotto è confermato nel tuo Beauty case.'
+    :x.status==='verifica'?'Hai un prodotto generico che potrebbe coprire questo passaggio: controlla la sua categoria da Modifica per confermarlo.'
+    :x.status==='facoltativo'?'Questo passaggio è facoltativo: non conta come mancante.'
+    :'Questo prodotto manca ancora nel tuo Beauty case.';
+  openModal(`<div class="modal-head"><div><div class="meta">${period==='mattina'?'☀ Routine mattina':'☾ Routine sera'} · passaggio ${Number(index)+1}</div><h2>${esc(x.label)}</h2></div>
+    <button class="close" data-action="modal-close">×</button></div>
+    <div class="step-detail ${x.status}">${stepIcon(info.icon)}</div>
+    <p>${esc(info.text)}</p>
+    <div class="notice ${x.status==='hai'?'ok':x.status==='manca'?'warn':'info'}">${esc(status)}</div>
+    ${x.status==='manca'||x.status==='facoltativo'?`<div class="actions"><button class="btn" data-action="missing-search" data-query="${esc(x.label)}">Cerca sul web</button></div>`:''}`);
 }
 function routineScoreParts(){
   const warns=warningsFor(activeRoutineProducts('mattina'),'mattina').length+warningsFor(activeRoutineProducts('sera'),'sera').length;
@@ -4025,6 +4071,7 @@ document.addEventListener('click',async event=>{
   const el=event.target&&event.target.closest?event.target.closest('[data-action]'):null;if(!el)return;
   const action=el.dataset.action;
   if(action==='nav')navigate(el.dataset.screen);
+  else if(action==='checklist-step'){openChecklistStep(el.dataset.period,el.dataset.index)}
   else if(action==='skin-test-toggle'){skinTestOpen=!skinTestOpen;renderProfile()}
   else if(action==='moment'){momento=el.dataset.when;renderHome()}
   else if(action==='quick-search'||action==='missing-search'){closeModal();navigate('scopri');searchProducts(el.dataset.query)}
