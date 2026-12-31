@@ -192,6 +192,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <div class="section-head">
         <div><h2>Il tuo rituale di oggi</h2><p>La routine pianificata per questa mattina e questa sera.</p></div>
       </div>
+      <div id="homeConflicts"></div>
       <div class="routine-period">
         <h3>☀ Mattina</h3>
         <div id="routineListMattina"></div>
@@ -268,7 +269,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Il backup è un file che resta a te: Lumia non lo invia da nessuna parte. Le foto del diario non sono incluse.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.25</footer>
+  <footer class="app-version">Version 11.26</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -314,7 +315,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.25';
+const APP_VERSION='11.26';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -2256,6 +2257,7 @@ function routinePeriodHtml(when){
   return html;
 }
 function renderHome(){
+  const hc=$('homeConflicts');if(hc)hc.innerHTML=conflictNoticeHtml(dayIndexMon());
   const morning=$('routineListMattina'),evening=$('routineListSera');
   if(morning)morning.innerHTML=routinePeriodHtml('mattina');
   if(evening)evening.innerHTML=routinePeriodHtml('sera');
@@ -2952,11 +2954,21 @@ function openAssignProduct(id){
     <div class="assign-days">${dayNames.map((d,i)=>`<label><input type="checkbox" name="giorni" value="${i}" ${calendarDays(id).includes(i)?'checked':''}>${d}</label>`).join('')}</div>
     <div class="actions"><button class="btn" type="submit">Salva nel calendario</button></div></form>`);
 }
+function conflictNoticeHtml(onlyDay=null){
+  let conflicts=[];
+  try{conflicts=analyzeIngredientRoutine(null,{week:weekDates(),skippedByWhen:{mattina:skippedIds('mattina'),sera:skippedIds('sera')}})}catch(e){}
+  if(onlyDay!=null)conflicts=conflicts.filter(c=>c.days.includes(onlyDay));
+  if(!conflicts.length)return'';
+  return `<div class="notice" role="alert" style="background:#fff0ee;border:1px solid #f0cbc6;color:#7c2d2d;border-radius:18px;padding:14px 16px;margin:12px 0">
+    <b>⚠ Attenzione: prodotti da non usare insieme</b>
+    ${conflicts.map(c=>`<p style="margin:8px 0 0"><b>${esc(c.products.join(' + '))}</b> — ${esc(c.message)}<br><span>${esc(c.actionText||'')}</span></p>`).join('')}
+  </div>`;
+}
 function renderCalendar(){
   const week=weekDates();const today=dayIndexMon();
   const dayNames=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
   const chip=(p,day)=>`<span class="week-chip">${esc(p.nome)}<button data-action="calendar-remove" data-id="${esc(p.id)}" data-day="${day}" aria-label="Togli ${esc(p.nome)}">×</button></span>`;
-  $('calendarList').innerHTML=`
+  $('calendarList').innerHTML=conflictNoticeHtml()+`
     <div class="week-scroll"><div class="week-grid">${week.map((date,day)=>`
       <div class="week-day ${day===today?'today':''}"><h3>${dayNames[day]}${day===today?' · oggi':''}</h3>
       <div class="date">${date.getDate()}/${date.getMonth()+1}</div>
@@ -2965,7 +2977,7 @@ function renderCalendar(){
     ${prodotti.length?prodotti.map(p=>`<div class="plan-product" data-drag-id="${esc(p.id)}">${thumb(p)}
       <div><div class="meta">${esc(p.marca)} · ${esc(p.tipo)}</div><b>${esc(p.nome)}</b></div>
       <button class="plan-add" data-action="calendar-assign" data-id="${esc(p.id)}" aria-label="Assegna ${esc(p.nome)} ai giorni">+</button></div>`).join('')
-      :'<div class="empty">Il Beauty case è vuoto. Aggiungi prima un prodotto, poi lo metti nel calendario.</div>'}`+ingredientRulesHtml();
+      :'<div class="empty">Il Beauty case è vuoto. Aggiungi prima un prodotto, poi lo metti nel calendario.</div>'}`;
   // Touch + mouse drag: long-press style pointer drag with a floating clone.
   document.querySelectorAll('[data-drag-id]').forEach(el=>{
     el.style.touchAction='pan-y';

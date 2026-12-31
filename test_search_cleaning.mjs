@@ -853,13 +853,13 @@ assert.match(withInci.attivi.toLowerCase(), /retinolo|retinol/);
 // UI hooks and render simulation.
 for (const hook of ['ingredientRuleSearch', 'ingredientRulesList', 'ingredient-move',
   'ingredient-pause', 'INCI completo (facoltativo)', 'Conflitti ingredienti: le regole',
-  'mito frequente', 'Da separare', 'Ok con accortezze', '11.25']) {
+  'mito frequente', 'Da separare', 'Ok con accortezze', '11.26']) {
   assert.ok(html.includes(hook), 'missing ingredient hook: ' + hook);
 }
 assert.match(api.ingredientRulesHtml(), /ingredientRuleSearch/);
 api.setState(ingState);
 api.renderCalendar();
-assert.match(elements.get('calendarList').innerHTML, /Conflitti ingredienti: le regole/);
+assert.doesNotMatch(elements.get('calendarList').innerHTML, /Conflitti ingredienti: le regole/);
 console.log('test_conflitti_ingredienti: all assertions passed');
 
 // ---- Scansione barcode e INCI da foto ----
@@ -937,7 +937,7 @@ assert.equal(api.ocrTextForReview('', 'Aqua\nRetinol'), 'Aqua\nRetinol');
 assert.equal(api.ocrTextForReview('Aqua', 'Retinol'), 'Aqua\nRetinol');
 assert.match(api.inciPhotoHtml('scan'), /non viene salvata né inviata/);
 for (const hook of ['scan-open', 'Scansiona barcode', 'scanManualForm', 'scanPhotoFile',
-  'inciPhoto-', 'Inserisci il codice a barre', 'licenza ODbL', '11.25']) {
+  'inciPhoto-', 'Inserisci il codice a barre', 'licenza ODbL', '11.26']) {
   assert.ok(html.includes(hook), 'missing barcode hook: ' + hook);
 }
 console.log('test_barcode_inci: all assertions passed');
@@ -1060,7 +1060,7 @@ assert.match(api.searchSourceStateLabel(partial.state.sources.find(s => s.id ===
 assert.equal(partial.state.sources.find(s => s.id === 'catalog').offers.length, 1);
 // Local suggestions need no network.
 assert.ok(api.localSearchSuggestions('siero').quick.some(q => /siero/i.test(q)));
-for (const hook of ['openWebSearch', 'Cerca sul web', '11.25']) {
+for (const hook of ['openWebSearch', 'Cerca sul web', '11.26']) {
   assert.ok(html.includes(hook), 'missing progressive search hook: ' + hook);
 }
 console.log('test_ricerca_progressiva: all assertions passed');
@@ -1070,8 +1070,8 @@ assert.ok(html.includes('__lumiaBooted'), 'boot fallback flag missing');
 assert.ok(html.includes('bootBanner') && html.includes('Ricarica Lumia'), 'boot reload banner missing');
 assert.ok(html.includes('safeRender'), 'per-section render guard missing');
 assert.ok(html.includes('safeNormalizeList'), 'startup normalization guard missing');
-assert.ok(html.includes('11.25'), 'version 11.25 missing');
-for (const hook of ['routineListMattina','routineListSera','skin-test-toggle','Fai il test della pelle','Version 11.25']) {
+assert.ok(html.includes('11.26'), 'version 11.26 missing');
+for (const hook of ['routineListMattina','routineListSera','skin-test-toggle','Fai il test della pelle','Version 11.26']) {
   assert.ok(html.includes(hook), 'missing home/profile hook: ' + hook);
 }
 assert.ok(!html.includes('id="profileChip"'), 'profile chip should be removed');
