@@ -204,11 +204,11 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
     </div>
   </section>
 
-  <section class="screen" id="screen-prodotti" aria-label="Beauty case">
+  <section class="screen" id="screen-prodotti" aria-label="Il mio Beauty Case">
     <div id="onboardingReturnProdotti"></div>
     <div class="card">
       <div class="section-head">
-        <div><h2>Beauty case</h2><p>Tutti i prodotti che possiedi. Aggiungili cercando sul web, inserendo il codice a barre o a mano.</p></div>
+        <div><h2>Il mio Beauty Case</h2><p>Tutti i prodotti che possiedi. Aggiungili cercando sul web, inserendo il codice a barre o a mano.</p></div>
       </div>
       <div class="actions" style="margin:0 0 12px">
         <button class="btn" data-action="add-product-menu" style="flex:1">＋ Aggiungi un prodotto al Beauty case</button>
@@ -269,12 +269,12 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Il backup è un file che resta a te: Lumia non lo invia da nessuna parte. Le foto del diario non sono incluse.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.28</footer>
+  <footer class="app-version">Version 11.29</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
   <button class="active" data-action="nav" data-screen="oggi"><span aria-hidden="true">☀</span>Oggi</button>
-  <button data-action="nav" data-screen="prodotti"><span aria-hidden="true">▣</span>Beauty case</button>
+  <button data-action="nav" data-screen="prodotti"><span aria-hidden="true">▣</span>Il mio Beauty Case</button>
   <button data-action="nav" data-screen="calendario"><span aria-hidden="true">▦</span>Calendario</button>
   <button data-action="nav" data-screen="pelle"><span aria-hidden="true">○</span>Pelle</button>
 </nav>
@@ -315,7 +315,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.28';
+const APP_VERSION='11.29';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -2975,7 +2975,7 @@ function renderCalendar(){
       <div class="week-cell" data-drop-day="${day}">${prodotti.filter(p=>calendarDays(p.id).includes(day)).map(p=>chip(p,day)).join('')||'<span class="tiny">Trascina qui un prodotto</span>'}</div></div>`).join('')}</div></div>
     <div class="section-head" style="margin-top:18px"><div><h2>I tuoi prodotti</h2><p>Tieni premuto e trascina un prodotto sul giorno, oppure tocca + per scegliere i giorni.</p></div></div>
     ${prodotti.length?prodotti.map(p=>`<div class="plan-product" data-drag-id="${esc(p.id)}">${thumb(p)}
-      <div><div class="meta">${esc(p.marca)} · ${esc(p.tipo)}</div><div class="plan-name">${esc(p.nome)}</div></div>
+      <div><div class="meta">${esc(p.marca)} · ${esc(categoryLabel(p.tipo))}</div></div>
       <button class="plan-add" data-action="calendar-assign" data-id="${esc(p.id)}" aria-label="Assegna ${esc(p.nome)} ai giorni">+</button></div>`).join('')
       :'<div class="empty">Il Beauty case è vuoto. Aggiungi prima un prodotto, poi lo metti nel calendario.</div>'}`;
   // Touch + mouse drag: long-press style pointer drag with a floating clone.
