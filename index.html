@@ -208,10 +208,8 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
     <div id="onboardingReturnProdotti"></div>
     <div class="card">
       <div class="section-head">
-        <div><h2>Il mio Beauty Case</h2><p>Tutti i prodotti che possiedi. Aggiungili cercando sul web, inserendo il codice a barre o a mano.</p></div>
-      </div>
-      <div class="actions" style="margin:0 0 12px">
-        <button class="btn" data-action="add-product-menu" style="flex:1">＋ Aggiungi un prodotto al Beauty case</button>
+        <div><h2>Il mio Beauty Case</h2><p>Tutti i prodotti che possiedi. Tocca + per aggiungerne uno: cercando sul web, inserendo il codice a barre o a mano.</p></div>
+        <button type="button" class="plan-add" data-action="add-product-menu" aria-label="Aggiungi un prodotto al Beauty Case" title="Aggiungi un prodotto">+</button>
       </div>
       <div id="collectionList"></div>
       <div id="manualForm" class="hidden"></div>
@@ -249,7 +247,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
     <div class="card"><div class="section-head"><div><h2>Catalogo</h2><p>I prodotti che hai avuto e finito. Dai un voto da 1 a 5 e aggiungi una nota.</p></div></div>
     <div id="catalogoList"></div></div>
   </section>
-  <footer class="app-version">Version 11.32</footer>
+  <footer class="app-version">Version 11.33</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -296,7 +294,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.32';
+const APP_VERSION='11.33';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
