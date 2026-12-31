@@ -170,7 +170,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <div>
         <h1>LUMIA</h1>
         <p>La tua skincare, senza confusione</p>
-        <div class="version">Versione 10.7 · Ricerca web</div>
+        <div class="version">Versione 10.8 · Ricerca web</div>
       </div>
     </div>
     <button class="profile-chip" data-action="nav" data-screen="pelle" id="profileChip">La mia pelle</button>
@@ -317,11 +317,43 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
   <button data-action="nav" data-screen="calendario"><span aria-hidden="true">▦</span>Calendario</button>
   <button data-action="nav" data-screen="pelle"><span aria-hidden="true">○</span>Pelle</button>
 </nav>
+<div id="bootBanner" class="hidden" role="alert" style="position:fixed;z-index:70;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));background:#fff0ee;color:#a33b3b;border:1px solid #f0cbc6;border-radius:18px;padding:14px 16px;line-height:1.45;box-shadow:0 18px 45px rgba(91,48,73,.18)">
+  <b>Lumia non si è avviata del tutto.</b> Tocca Ricarica: i tuoi dati restano sul dispositivo.
+  <button id="bootReload" type="button" style="display:block;margin-top:10px;border:0;border-radius:999px;padding:11px 16px;background:#5b3049;color:#fff;font-weight:800">Ricarica Lumia</button>
+</div>
 <div id="modalRoot"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
+// Boot fallback in plain ES5: if the main module fails to parse or run
+// (old WebKit, blocked storage, a bad cached file), navigation still
+// responds and the user gets a reload path instead of a dead shell.
+(function(){
+  window.__lumiaBooted=false;
+  function showBanner(){var b=document.getElementById('bootBanner');if(b)b.className='';}
+  window.__lumiaBootFailed=showBanner;
+  document.addEventListener('click',function(event){
+    if(window.__lumiaBooted)return;
+    var t=event.target;
+    while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-action')))t=t.parentNode;
+    if(!t||t===document)return;
+    if(t.id==='bootReload'){window.location.reload();return;}
+    if(t.getAttribute('data-action')==='nav'){
+      var next=t.getAttribute('data-screen');
+      var screens=document.querySelectorAll('.screen');
+      for(var i=0;i<screens.length;i++)screens[i].className='screen'+(screens[i].id==='screen-'+next?' active':'');
+      var btns=document.querySelectorAll('nav button');
+      for(var j=0;j<btns.length;j++)btns[j].className=btns[j].getAttribute('data-screen')===next?'active':'';
+      showBanner();
+    }else{
+      showBanner();
+    }
+  });
+  window.setTimeout(function(){if(!window.__lumiaBooted)showBanner();},4000);
+})();
+</script>
+<script>
 'use strict';
-const APP_VERSION='10.7';
+const APP_VERSION='10.8';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -526,8 +558,9 @@ function normalizeProduct(p){
     ean:normalizeBarcode(p.ean||p.gtin||p.barcode||''),
     offerte:normalizeStoredOffers(p.offerte),prezzoUpdatedAt:String(p.prezzoUpdatedAt||'').slice(0,30)};
 }
-prodotti=(Array.isArray(prodotti)?prodotti:[]).map(normalizeProduct);
-wishlist=(Array.isArray(wishlist)?wishlist:[]).map(normalizeProduct);
+const safeNormalizeList=list=>(Array.isArray(list)?list:[]).map(item=>{try{return normalizeProduct(item)}catch(e){return null}}).filter(Boolean);
+prodotti=safeNormalizeList(prodotti);
+wishlist=safeNormalizeList(wishlist);
 routineSel={mattina:Array.isArray(routineSel.mattina)?routineSel.mattina:[],sera:Array.isArray(routineSel.sera)?routineSel.sera:[]};
 pelle=(pelle&&typeof pelle==='object')?pelle:{};
 if(!Array.isArray(pelle.evita))pelle.evita=[];
@@ -732,7 +765,8 @@ function onboardingVisibility(state={prodotti,routineSel,pelle,wishlist,onboardi
   return hasExistingData(state)?'invite':'onboarding';
 }
 function saveAll(){
-  const at=Date.now();localStorage.setItem('skincareUpdatedAt',String(at));
+  const at=Date.now();
+  try{localStorage.setItem('skincareUpdatedAt',String(at));
   localStorage.setItem('skincareProdotti',JSON.stringify(prodotti));
   localStorage.setItem('skincareRoutine',JSON.stringify(routineSel));
   localStorage.setItem('skincarePelle',JSON.stringify(pelle));
@@ -746,7 +780,7 @@ function saveAll(){
   localStorage.setItem('skincareDiario',JSON.stringify(diary));
   localStorage.setItem('skincareLightMode',JSON.stringify(lightMode));
   localStorage.setItem('skincareSpesa',JSON.stringify(shopping));
-  if(feedMeta)localStorage.setItem('skincareFeedMeta',JSON.stringify(feedMeta));else localStorage.removeItem('skincareFeedMeta');
+  if(feedMeta)localStorage.setItem('skincareFeedMeta',JSON.stringify(feedMeta));else localStorage.removeItem('skincareFeedMeta');}catch(e){/* storage blocked/full: keep the app usable in memory */}
   idbSet('state',{updatedAt:at,prodotti,routineSel,pelle,wishlist,checks,recentSearches,prefs,feedMeta,onboarding,routineMeta,plannedActives,diary,lightMode,shopping});
 }
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('skincare-db',2);
@@ -3913,8 +3947,14 @@ async function importFeedUrl(url){
   }catch(e){toast('Non riesco a leggere quel feed dal browser. Scaricalo e importalo da file.')}
 }
 
+const renderErrors=[];
+function safeRender(name,fn){try{fn()}catch(e){renderErrors.push(name+': '+(e&&e.message||e));if(window.console)console.warn('Lumia render',name,e)}}
 function renderAll(){
-  renderHeader();renderOnboarding();renderHome();renderCollection();renderCalendar();renderProfile();renderDiary();renderSearch();
+  // One broken section must never freeze navigation or the other screens.
+  safeRender('header',renderHeader);safeRender('onboarding',renderOnboarding);
+  safeRender('home',renderHome);safeRender('collection',renderCollection);
+  safeRender('calendar',renderCalendar);safeRender('profile',renderProfile);
+  safeRender('diary',renderDiary);safeRender('search',renderSearch);
 }
 function navigate(next){
   screen=next;
@@ -3973,7 +4013,7 @@ async function importBackup(file){
   }catch(e){toast('Backup non valido')}
 }
 document.addEventListener('click',async event=>{
-  const el=event.target.closest('[data-action]');if(!el)return;
+  const el=event.target&&event.target.closest?event.target.closest('[data-action]'):null;if(!el)return;
   const action=el.dataset.action;
   if(action==='nav')navigate(el.dataset.screen);
   else if(action==='moment'){momento=el.dataset.when;renderHome()}
@@ -4466,12 +4506,13 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeModal()
 window.addEventListener?.('scroll',()=>{
   if(searchLoading&&searchOffers.length&&window.scrollY>420)searchScrolled=true;
 },{passive:true});
+window.__lumiaBooted=true;
 async function init(){
   renderAll();
   try{
     const [state,storedFeed,legacy,storedPhotos]=await Promise.all([idbGet('state'),idbGet('feedProducts'),idbGet('prodotti'),idbGet('diaryPhotos')]);
     if(storedPhotos&&typeof storedPhotos==='object')diaryPhotos=storedPhotos;
-    const localUpdated=Number(localStorage.getItem('skincareUpdatedAt')||0);
+    let localUpdated=0;try{localUpdated=Number(localStorage.getItem('skincareUpdatedAt')||0)}catch(e){}
     if(state&&state.updatedAt>localUpdated&&((state.prodotti||[]).length||!prodotti.length)){
       prodotti=(state.prodotti||[]).map(normalizeProduct);routineSel=state.routineSel||routineSel;pelle=state.pelle||{};
       wishlist=(state.wishlist||[]).map(normalizeProduct);checks=state.checks||{};recentSearches=state.recentSearches||[];
