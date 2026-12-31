@@ -248,8 +248,18 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <details><summary>Sensibile</summary><p>Rossori, pizzicore e reazioni facili. Può combinarsi con gli altri tipi: attivi forti introdotti piano, uno alla volta.</p></details>
       <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p>
     </div>
+    <div class="card flat">
+      <h2>Backup</h2>
+      <p class="muted">I tuoi prodotti sono salvati su questo telefono. Salva un backup per ritrovarli se cambi dispositivo o cancelli i dati del browser.</p>
+      <div class="actions">
+        <button class="btn" data-action="export">Salva backup</button>
+        <button class="btn secondary" data-action="import-trigger">Ripristina backup</button>
+      </div>
+      <input class="hidden" type="file" id="backupFile" accept=".json,application/json">
+      <p class="tiny">Il backup è un file che resta a te: Lumia non lo invia da nessuna parte. Le foto del diario non sono incluse.</p>
+    </div>
   </section>
-  <footer class="app-version">Version 11.15</footer>
+  <footer class="app-version">Version 11.16</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -295,7 +305,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.15';
+const APP_VERSION='11.16';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -4021,7 +4031,7 @@ function addToWishlist(product){
   saveAll();renderAll();toast('Aggiunto a “Da comprare”');return true;
 }
 function exportBackup(){
-  const data={app:'Lumia',version:APP_VERSION,exportedAt:new Date().toISOString(),prodotti,routineSel,pelle,wishlist,checks,prefs,recentSearches,onboarding,routineMeta,plannedActives,diary:diaryBackupData(diary),diaryPhotosIncluded:false,lightMode:normalizeLightMode(lightMode),shopping:normalizeShopping(shopping)};
+  const data={app:'Lumia',version:APP_VERSION,exportedAt:new Date().toISOString(),prodotti,routineSel,pelle,wishlist,checks,prefs,recentSearches,onboarding,routineMeta,plannedActives,diary:diaryBackupData(diary),diaryPhotosIncluded:false,lightMode:normalizeLightMode(lightMode),shopping:normalizeShopping(shopping),checklistRejected};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.download='lumia-backup-'+todayKey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Backup esportato (foto del diario escluse, restano sul dispositivo)');
 }
@@ -4040,6 +4050,7 @@ async function importBackup(file){
     diary=normalizeDiary(data.diary||diary);diaryDraft=null;
     lightMode=normalizeLightMode(data.lightMode||lightMode);
     shopping=normalizeShopping(data.shopping||shopping);
+    checklistRejected=(data.checklistRejected&&typeof data.checklistRejected==='object')?data.checklistRejected:{};
     if(!Array.isArray(pelle.evita))pelle.evita=[];
     saveAll();closeModal();renderAll();toast('Backup importato: '+prodotti.length+' prodotti');
   }catch(e){toast('Backup non valido')}
@@ -4106,7 +4117,7 @@ document.addEventListener('click',async event=>{
   else if(action==='product-brand'){productBrand=el.dataset.value;renderCollection()}
   else if(action==='manual-toggle'){setManualForm($('manualForm').classList.contains('hidden'))}
   else if(action==='export')exportBackup();
-  else if(action==='import-trigger')$('backupFile').click();
+  else if(action==='import-trigger')$('backupFile')?.click();
   else if(action==='feed-file')$('feedFile')?.click();
   else if(action==='feed-url')importFeedUrl($('feedUrl')?.value||'');
   else if(action==='feed-clear'){
