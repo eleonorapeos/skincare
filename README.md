@@ -1,4 +1,4 @@
-# Lumia — Skincare senza confusione
+# Lumia — Your smart beauty case
 
 App personale per routine mattina e sera, calendario degli attivi, diario della pelle, collezione prodotti, ricerca e confronto prezzi.
 
