@@ -755,14 +755,13 @@ assert.equal(boughtCream.remainingPct, 100);
 assert.equal(boughtCream.negozio, 'Notino');
 assert.ok(!bought.state.wishlist.some(p => p.id === 'w-crema'));
 // UI hooks and render simulation.
-for (const hook of ['shoppingAlerts', 'skincareSpesa', 'remaining-set', 'add-shopping',
+for (const hook of ['skincareSpesa', 'remaining-set', 'add-shopping',
   'shopping-qty', 'threshold-save', 'Segna comprato', 'Finisce presto',
   'Totale stimato lista attiva', 'Spedizione esclusa', 'Quasi finito']) {
   assert.ok(html.includes(hook), 'missing shopping hook: ' + hook);
 }
 api.setState({ ...wishState, shopping: wishShop });
 api.renderCollection();
-assert.match(elements.get('shoppingAlerts').innerHTML, /Finiture e avvisi gentili/);
 api.setState({ ...wishState, shopping: wishShop });
 // collectionTab is module state; wishlist rendering is covered by hooks above
 // plus buildShoppingList assertions.
@@ -877,7 +876,7 @@ assert.match(withInci.attivi.toLowerCase(), /retinolo|retinol/);
 // UI hooks and render simulation.
 for (const hook of ['ingredientRuleSearch', 'ingredientRulesList', 'ingredient-move',
   'ingredient-pause', 'INCI completo (facoltativo)', 'Conflitti ingredienti: le regole',
-  'mito frequente', 'Da separare', 'Ok con accortezze', '11.5']) {
+  'mito frequente', 'Da separare', 'Ok con accortezze', '11.6']) {
   assert.ok(html.includes(hook), 'missing ingredient hook: ' + hook);
 }
 assert.match(api.ingredientRulesHtml(), /ingredientRuleSearch/);
@@ -961,7 +960,7 @@ assert.equal(api.ocrTextForReview('', 'Aqua\nRetinol'), 'Aqua\nRetinol');
 assert.equal(api.ocrTextForReview('Aqua', 'Retinol'), 'Aqua\nRetinol');
 assert.match(api.inciPhotoHtml('scan'), /non viene salvata né inviata/);
 for (const hook of ['scan-open', 'Scansiona barcode', 'scanManualForm', 'scanPhotoFile',
-  'inciPhoto-', 'Inserisci il codice a barre', 'licenza ODbL', '11.5']) {
+  'inciPhoto-', 'Inserisci il codice a barre', 'licenza ODbL', '11.6']) {
   assert.ok(html.includes(hook), 'missing barcode hook: ' + hook);
 }
 console.log('test_barcode_inci: all assertions passed');
@@ -1086,7 +1085,7 @@ assert.equal(partial.state.sources.find(s => s.id === 'catalog').offers.length, 
 assert.ok(api.localSearchSuggestions('siero').quick.some(q => /siero/i.test(q)));
 for (const hook of ['search-cancel', 'search-retry-source', 'search-refresh',
   'search-apply-new', 'fonti su', 'servizio unico', 'Nuovi risultati pronti',
-  'Prima il catalogo sul dispositivo', '11.5']) {
+  'Prima il catalogo sul dispositivo', '11.6']) {
   assert.ok(html.includes(hook), 'missing progressive search hook: ' + hook);
 }
 console.log('test_ricerca_progressiva: all assertions passed');
@@ -1096,8 +1095,8 @@ assert.ok(html.includes('__lumiaBooted'), 'boot fallback flag missing');
 assert.ok(html.includes('bootBanner') && html.includes('Ricarica Lumia'), 'boot reload banner missing');
 assert.ok(html.includes('safeRender'), 'per-section render guard missing');
 assert.ok(html.includes('safeNormalizeList'), 'startup normalization guard missing');
-assert.ok(html.includes('11.5'), 'version 11.5 missing');
-for (const hook of ['routineListMattina','routineListSera','skin-test-toggle','Fai il test della pelle','Version 11.5']) {
+assert.ok(html.includes('11.6'), 'version 11.6 missing');
+for (const hook of ['routineListMattina','routineListSera','skin-test-toggle','Fai il test della pelle','Version 11.6']) {
   assert.ok(html.includes(hook), 'missing home/profile hook: ' + hook);
 }
 assert.ok(!html.includes('id="profileChip"'), 'profile chip should be removed');
@@ -1111,6 +1110,5 @@ assert.equal(api.classifyProduct('Olio per capelli argan'), 'Olio capelli');
 assert.equal(api.classifyProduct('Esfoliante viso AHA'), 'Esfoliante');
 assert.equal(api.categoryLabel('Esfoliante'), 'Esfoliante viso');
 assert.deepEqual(api.groupedByCategory([{tipo:'Olio capelli'},{tipo:'Crema idratante'},{tipo:'Esfoliante'}]).map(([c])=>c), ['Esfoliante','Crema idratante','Olio capelli']);
-assert.ok(html.indexOf('id="collectionList"') < html.indexOf('id="missingBasics"'), 'avvisi in fondo al Beauty case');
-assert.ok(html.indexOf('id="missingBasics"') < html.indexOf('id="shoppingAlerts"'), 'finiture dopo ti manca qualcosa');
+assert.ok(!html.includes('id="missingBasics"'), 'niente Ti manca qualcosa nel Beauty case');
 console.log('test_boot_resiliente: all assertions passed');
