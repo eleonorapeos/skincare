@@ -13,5 +13,5 @@
   <rect x="172" y="392" width="680" height="440" rx="120" fill="#b85c38"/>
   <rect x="172" y="392" width="680" height="118" rx="59" fill="#c96f4a"/>
   <rect x="462" y="462" width="100" height="62" rx="28" fill="#fffaf3"/>
-  <text x="512" y="765" font-family="'Great Vibes','Snell Roundhand','Apple Chancery',cursive" font-size="230" text-anchor="middle" fill="#fffaf3">L</text>
+  <text x="512" y="745" font-family="'Great Vibes','Snell Roundhand','Apple Chancery',cursive" font-size="165" text-anchor="middle" fill="#fffaf3">L</text>
 </svg>
