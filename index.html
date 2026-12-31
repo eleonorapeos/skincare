@@ -249,7 +249,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.13</footer>
+  <footer class="app-version">Version 11.14</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -295,7 +295,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.13';
+const APP_VERSION='11.14';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -404,6 +404,7 @@ let plannedActives=readJSON('skincarePlannedActives',[]);
 let diary=readJSON('skincareDiario',null);
 let lightMode=readJSON('skincareLightMode',null);
 let shopping=normalizeShopping(readJSON('skincareSpesa',null));
+let checklistRejected=readJSON('skincareChecklistRejected',{});
 let diaryPhotos={};
 let diaryDraft=null;
 let diaryRange=30;
@@ -521,7 +522,8 @@ function normalizeProduct(p){
       ?Math.max(0,Math.min(100,Number(p.remainingPct))):null,
     remainingAt:/^\d{4}-\d{2}-\d{2}$/.test(String(p.remainingAt||''))?p.remainingAt:'',
     ean:normalizeBarcode(p.ean||p.gtin||p.barcode||''),
-    offerte:normalizeStoredOffers(p.offerte),prezzoUpdatedAt:String(p.prezzoUpdatedAt||'').slice(0,30)};
+    offerte:normalizeStoredOffers(p.offerte),prezzoUpdatedAt:String(p.prezzoUpdatedAt||'').slice(0,30),
+    checklistSteps:Array.isArray(p.checklistSteps)?p.checklistSteps.map(String).slice(0,20):[]};
 }
 const safeNormalizeList=list=>(Array.isArray(list)?list:[]).map(item=>{try{return normalizeProduct(item)}catch(e){return null}}).filter(Boolean);
 prodotti=safeNormalizeList(prodotti);
@@ -745,6 +747,7 @@ function saveAll(){
   localStorage.setItem('skincareDiario',JSON.stringify(diary));
   localStorage.setItem('skincareLightMode',JSON.stringify(lightMode));
   localStorage.setItem('skincareSpesa',JSON.stringify(shopping));
+  localStorage.setItem('skincareChecklistRejected',JSON.stringify(checklistRejected));
   if(feedMeta)localStorage.setItem('skincareFeedMeta',JSON.stringify(feedMeta));else localStorage.removeItem('skincareFeedMeta');}catch(e){/* storage blocked/full: keep the app usable in memory */}
   idbSet('state',{updatedAt:at,prodotti,routineSel,pelle,wishlist,checks,recentSearches,prefs,feedMeta,onboarding,routineMeta,plannedActives,diary,lightMode,shopping});
 }
@@ -1817,7 +1820,7 @@ function routineChecklist(list=prodotti){
   const genericCleanser=hasType('Detergente');
   const genericCream=hasType('Crema idratante');
   const genericEye=hasType('Contorno occhi');
-  return {
+  const result={
     mattina:[
       item('Detergente leggero',hasType('Detergente leggero')||hasText(/detergente (leggero|delicato)|latte detergente|gentle cleanser|hydrating cleanser/),'Detersione delicata del mattino',false,genericCleanser),
       item('Tonico',hasType('Tonico / Essenza')),
@@ -1836,6 +1839,21 @@ function routineChecklist(list=prodotti){
       item('Crema viso notte',hasType('Crema viso notte')||hasText(/crema (viso )?notte|night cream/),'Più ricca di quella giorno',false,genericCream)
     ]
   };
+  const genericFor={'Detergente leggero':'Detergente','Detergente schiumogeno (doppia detersione 2/2)':'Detergente',
+    'Crema contorno occhi':'Contorno occhi','Siero contorno occhi':'Contorno occhi',
+    'Crema idratante viso (giorno)':'Crema idratante','Crema viso notte':'Crema idratante'};
+  for(const period of ['mattina','sera'])result[period]=result[period].map(x=>{
+    const key=period+':'+x.label;
+    const assigned=items.find(prod=>(prod.checklistSteps||[]).includes(key))||null;
+    const generic=genericFor[x.label];
+    const rejected=(typeof checklistRejected==='object'&&checklistRejected&&Array.isArray(checklistRejected[key]))?checklistRejected[key].map(String):[];
+    const candidates=generic?items.filter(prod=>prod.tipo===generic&&!rejected.includes(String(prod.id))):[];
+    let status=x.status;
+    if(assigned)status='hai';
+    else if(status==='verifica'&&!candidates.length)status='manca';
+    return {...x,key,period,assigned,candidates,status};
+  });
+  return result;
 }
 const STEP_INFO={
  'Detergente leggero':{icon:'pump',text:'Al mattino rimuove sebo e residui della notte senza aggredire la pelle. Massaggia brevemente su pelle umida e risciacqua con acqua tiepida.'},
@@ -1879,16 +1897,33 @@ function openChecklistStep(period,index){
   const check=routineChecklist(prodotti);
   const x=check[period]?.[Number(index)];if(!x)return;
   const info=STEP_INFO[x.label]||{icon:'bottle',text:x.note||''};
-  const status=x.status==='hai'?'✓ Questo prodotto è confermato nel tuo Beauty case.'
-    :x.status==='verifica'?'Hai un prodotto generico che potrebbe coprire questo passaggio: controlla la sua categoria da Modifica per confermarlo.'
-    :x.status==='facoltativo'?'Questo passaggio è facoltativo: non conta come mancante.'
-    :'Questo prodotto manca ancora nel tuo Beauty case.';
+  const productLine=prod=>`<div class="simple-product-button" style="margin:8px 0">${thumb(prod)}
+    <span class="product-info"><span class="meta">${esc(prod.marca)} · ${esc(categoryLabel(prod.tipo))}${prod.ml?' · '+esc(prod.ml):''}</span>
+    <span class="simple-product-name">${esc(prod.nome)}</span></span></div>`;
+  let actionHtml='';
+  if(x.assigned){
+    actionHtml=`<div class="notice ok">✓ Hai indicato tu questo prodotto per questo passaggio.</div>${productLine(x.assigned)}
+      <div class="actions"><button class="btn ghost" data-action="checklist-unassign" data-period="${period}" data-index="${index}" data-id="${esc(x.assigned.id)}">Non è più questo</button></div>`;
+  }else if(x.status==='verifica'){
+    actionHtml=`<div class="notice info">Nel Beauty case hai un prodotto generico che potrebbe essere questo. Confermi?</div>
+      ${x.candidates.map(prod=>`${productLine(prod)}<div class="actions">
+        <button class="btn" data-action="checklist-assign" data-period="${period}" data-index="${index}" data-id="${esc(prod.id)}">Sì, è questo</button>
+        <button class="btn ghost" data-action="checklist-reject" data-period="${period}" data-index="${index}" data-id="${esc(prod.id)}">No, non è questo</button>
+      </div>`).join('')}`;
+  }else if(x.status==='manca'||x.status==='facoltativo'){
+    actionHtml=`<div class="notice ${x.status==='manca'?'warn':'info'}">${x.status==='manca'?'Questo prodotto manca ancora. Se ce l’hai già, indica quale prodotto del Beauty case è di questo genere:':'Passaggio facoltativo. Se ce l’hai già, indica quale prodotto è:'}</div>
+      ${prodotti.length?prodotti.map(prod=>`${productLine(prod)}<div class="actions">
+        <button class="btn secondary" data-action="checklist-assign" data-period="${period}" data-index="${index}" data-id="${esc(prod.id)}">È questo</button>
+      </div>`).join(''):'<p class="muted">Il Beauty case è vuoto: aggiungi prima un prodotto.</p>'}
+      <div class="divider"></div><div class="actions"><button class="btn" data-action="missing-search" data-query="${esc(x.label)}">Cerca sul web</button></div>`;
+  }else{
+    actionHtml='<div class="notice ok">✓ Questo prodotto è confermato nel tuo Beauty case.</div>';
+  }
   openModal(`<div class="modal-head"><div><div class="meta">${period==='mattina'?'☀ Routine mattina':'☾ Routine sera'} · passaggio ${Number(index)+1}</div><h2>${esc(x.label)}</h2></div>
     <button class="close" data-action="modal-close">×</button></div>
     <div class="step-detail ${x.status}">${stepIcon(info.icon)}</div>
     <p>${esc(info.text)}</p>
-    <div class="notice ${x.status==='hai'?'ok':x.status==='manca'?'warn':'info'}">${esc(status)}</div>
-    ${x.status==='manca'||x.status==='facoltativo'?`<div class="actions"><button class="btn" data-action="missing-search" data-query="${esc(x.label)}">Cerca sul web</button></div>`:''}`);
+    ${actionHtml}`);
 }
 function routineScoreParts(){
   const warns=warningsFor(activeRoutineProducts('mattina'),'mattina').length+warningsFor(activeRoutineProducts('sera'),'sera').length;
@@ -3975,6 +4010,15 @@ document.addEventListener('click',async event=>{
   else if(action==='add-web'){openWebSearch()}
   else if(action==='add-barcode'){openBarcodeScanner('prodotti')}
   else if(action==='checklist-step'){openChecklistStep(el.dataset.period,el.dataset.index)}
+  else if(action==='checklist-assign'||action==='checklist-reject'||action==='checklist-unassign'){
+    const check=routineChecklist(prodotti);const x=check[el.dataset.period]?.[Number(el.dataset.index)];const prod=prodotti.find(p=>String(p.id)===String(el.dataset.id));
+    if(x&&prod){
+      if(action==='checklist-assign'){prod.checklistSteps=[...new Set([...(prod.checklistSteps||[]),x.key])];toast('Confermato: '+prod.nome)}
+      if(action==='checklist-unassign'){prod.checklistSteps=(prod.checklistSteps||[]).filter(k=>k!==x.key);toast('Indicazione rimossa')}
+      if(action==='checklist-reject'){checklistRejected[x.key]=[...new Set([...(checklistRejected[x.key]||[]),String(prod.id)])];toast('Ok, non è questo')}
+      saveAll();renderAll();openChecklistStep(el.dataset.period,el.dataset.index);
+    }
+  }
   else if(action==='skin-test-toggle'){skinTestOpen=!skinTestOpen;renderProfile()}
   else if(action==='moment'){momento=el.dataset.when;renderHome()}
   else if(action==='quick-search'||action==='missing-search'){openWebSearch(el.dataset.query)}
