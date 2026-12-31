@@ -160,6 +160,19 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 @media(min-width:700px){main{padding-top:28px}.modal-backdrop{align-items:center;padding:22px}.modal{border-radius:28px}nav{bottom:14px;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}}
 @media(max-width:380px){.stats{grid-template-columns:repeat(3,1fr);gap:7px}.stat{padding:12px 6px}.stat b{font-size:23px}.form-grid{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr}.brand h1{font-size:30px}.profile-chip{padding:8px 10px}.actions .btn{min-width:112px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.week-scroll{overflow-x:auto;margin:0 -4px;padding:2px 4px 8px}.week-grid{display:grid;grid-template-columns:repeat(7,minmax(92px,1fr));gap:8px;min-width:680px}
+.week-day{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px 8px;min-height:150px}
+.week-day.today{border-color:var(--plum);box-shadow:0 0 0 2px rgba(156,74,47,.18)}
+.week-day h3{font-size:13px;margin:0 0 2px}.week-day .date{font-size:11px;color:var(--muted);margin-bottom:8px}
+.week-period{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 0 4px}
+.week-cell{min-height:34px;border:1.5px dashed transparent;border-radius:12px;padding:2px}
+.week-cell.drag-over{border-color:var(--plum);background:#faeee1}
+.week-chip{display:flex;align-items:center;gap:4px;background:#f3d9c6;border-radius:999px;padding:4px 6px 4px 9px;font-size:11px;font-weight:700;margin:3px 0;line-height:1.25}
+.week-chip button{border:0;background:transparent;font-weight:900;color:var(--plum);padding:0 2px}
+.plan-product{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin:8px 0}
+.plan-product[draggable="true"]{cursor:grab}.plan-add{margin-left:auto;width:42px;height:42px;border-radius:50%;border:0;background:var(--plum);color:#fff;font-size:24px;font-weight:800;flex:none}
+.assign-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}
+.assign-days label{display:grid;place-items:center;gap:4px;border:1px solid var(--line);border-radius:14px;padding:9px 2px;font-size:12px;font-weight:750}
 </style>
 </head>
 <body>
@@ -206,11 +219,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
   </section>
 
   <section class="screen" id="screen-calendario" aria-label="Calendario attivi">
-    <div class="hero">
-      <div class="eyebrow">Calendario attivi</div>
-      <h2>Trattamenti forti,<br>ritmo gentile.</h2>
-      <p>Esfolianti e retinoidi alternati con sere di recupero. La mattina dopo: protezione solare, sempre.</p>
-    </div>
+    <div class="section-head"><div><h2>Calendario</h2><p>La tua routine della settimana, da lunedì a domenica. Trascina un prodotto su un giorno oppure tocca + e scegli i giorni.</p></div></div>
     <div id="calendarList"></div>
   </section>
 
@@ -259,7 +268,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Il backup è un file che resta a te: Lumia non lo invia da nessuna parte. Le foto del diario non sono incluse.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.23</footer>
+  <footer class="app-version">Version 11.24</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -305,7 +314,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.23';
+const APP_VERSION='11.24';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -2911,87 +2920,59 @@ function rulesHtml(){
     <ul class="rules-list">${ACTIVE_RULES.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
     <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p></div>`;
 }
+function productDays(id,when){
+  if(!routineSel[when].map(String).includes(String(id)))return[];
+  const days=routineMeta[when]?.[id]?.days;
+  return Array.isArray(days)?days:[0,1,2,3,4,5,6];
+}
+function setProductDays(id,when,days){
+  const clean=[...new Set(days.map(Number).filter(d=>d>=0&&d<=6))].sort();
+  routineSel[when]=routineSel[when].filter(x=>String(x)!==String(id));
+  if(clean.length){
+    routineSel[when].push(id);
+    routineMeta[when][id]={...(routineMeta[when][id]||{}),paused:false};
+    if(clean.length===7)delete routineMeta[when][id].days;else routineMeta[when][id].days=clean;
+  }else if(routineMeta[when][id])delete routineMeta[when][id].days;
+  saveAll();renderAll();
+}
+function openAssignProduct(id){
+  const p=prodotti.find(x=>String(x.id)===String(id));if(!p)return;
+  const dayNames=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+  const period=(when,label)=>`<h3 style="margin:16px 0 4px">${label}</h3>
+    <div class="assign-days">${dayNames.map((d,i)=>`<label><input type="checkbox" name="${when}" value="${i}" ${productDays(id,when).includes(i)?'checked':''}>${d}</label>`).join('')}</div>`;
+  openModal(`<div class="modal-head"><div><div class="meta">${esc(p.marca)} · ${esc(p.tipo)}</div><h2>${esc(p.nome)}</h2></div>
+    <button class="close" data-action="modal-close">×</button></div>
+    <p class="muted">Scegli in quali giorni usarlo. Lascia vuoto un periodo per non usarlo in quel momento della giornata.</p>
+    <form id="assignForm" data-id="${esc(id)}">${period('mattina','☀ Mattina')}${period('sera','☾ Sera')}
+    <div class="actions"><button class="btn" type="submit">Salva nel calendario</button></div></form>`);
+}
 function renderCalendar(){
-  const entries=collectActiveEntries();
-  const week=weekDates();
-  const today=dayIndexMon();
+  const week=weekDates();const today=dayIndexMon();
   const dayNames=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
-  const activeConflicts=detectActiveConflicts(entries,{week,skippedToday:skippedIds('sera'),lightMode});
-  const ingredientConflicts=analyzeIngredientRoutine(null,{week,skippedByWhen:{mattina:skippedIds('mattina'),sera:skippedIds('sera')}})
-    .filter(c=>!activeConflicts.some(x=>x.ids?.length&&c.days.includes(x.day)&&c.ids.every(id=>x.ids.map(String).includes(String(id)))));
-  const conflicts=[...activeConflicts,...ingredientConflicts];
-  const lightWeek=week.some(d=>lightModeOn(lightMode,todayKey(d)).active);
-  const lightBanner=lightWeek?'<div class="notice info">🌿 <b>Routine leggera attiva questa settimana</b> (minima o viaggio): attivi in pausa o ritmo ridotto, niente conflitti fantasma. Al rientro si riprende con calma, senza recuperare sere perse.</div>':'';
-  const spfDue=day=>effectiveDueProducts('mattina',week[day]).some(p=>p.tipo==='Protezione solare');
-  if(!entries.length){
-    const example=exampleWeek();
-    $('calendarList').innerHTML=`${lightBanner}
-      <div class="card"><span class="example-badge">Esempio</span>
-        <div class="section-head" style="margin-top:10px"><div><h2>Una settimana tipo, per capire il ritmo</h2>
-        <p>Questo è solo un esempio da esplorare: non è salvato nei tuoi dati e sparisce appena pianifichi un attivo tuo.</p></div></div>
-        <div class="calendar-grid">${example.map(x=>`
-          <div class="day-card ${x.rest?'rest':''} ${x.day===today?'today':''}">
-            <div class="day-head"><b>${dayNames[x.day]}${x.day===today?' · oggi':''}</b>
-            <span class="tag ${x.rest?'sage':'gold'}">${x.rest?'Sera di recupero':'Sera attivo'}</span></div>
-            <p class="small" style="margin:8px 0 2px"><b>Sera:</b> ${esc(x.evening)}${x.rest?' — detersione delicata e idratazione':''}</p>
-            <p class="tiny" style="margin:2px 0">Mattina dopo: ${esc(x.morning)}</p>
-          </div>`).join('')}</div>
-        <div class="actions"><button class="btn" data-action="plan-focus">Pianifica il mio primo attivo</button>
-        <button class="btn secondary" data-action="nav" data-screen="oggi">Aggiungi un prodotto alla routine</button></div>
-      </div>
-      ${conflicts.length?`<div class="card"><div class="section-head"><div><h2>Da sistemare</h2>
-        <p>Combinazioni da separare o usare con attenzione nella routine reale.</p></div></div>
-        ${conflicts.map(c=>conflictHtml(c)).join('')}</div>`:''}
-      ${plannedFormHtml()}
-      ${rulesHtml()}
-      ${ingredientRulesHtml()}`;
-    return;
-  }
-  const detail=calendarDay==null?'':`
-    <div class="card"><div class="section-head"><div><h2>${dayNames[calendarDay]}${calendarDay===today?' · oggi':''}</h2>
-      <p>${entries.some(e=>effectiveEntryDueOn(e,week[calendarDay]))
-        ?'Attivi previsti questa sera. Tocca i giorni per modificarli.'
-        :'Sera di recupero: niente attivi forti, detersione delicata e idratazione.'}</p></div>
-      <button class="btn ghost small" data-action="calendar-day" data-day="${calendarDay}">Chiudi</button></div>
-      ${entries.filter(e=>effectiveEntryDueOn(e,week[calendarDay])).map(e=>entryControlsHtml(e,'detail')).join('')}
-      <p class="tiny">Mattina ${calendarDay<6?'dopo':'successiva'}: ${spfDue((calendarDay+1)%7)?'protezione solare in routine ✓':'aggiungi la protezione solare alla routine mattina'}.</p>
-    </div>`;
-  $('calendarList').innerHTML=`${lightBanner}
-    ${conflicts.length?`<div class="card"><div class="section-head"><div><h2>Da sistemare</h2>
-      <p>Conflitti rilevati con le regole qui sotto. Niente cambia da solo: scegli tu lo spostamento.</p></div></div>
-      ${conflicts.map(c=>conflictHtml(c)).join('')}</div>`
-      :'<div class="notice ok">✓ Nessun conflitto questa settimana: attivi alternati e sere di recupero rispettate.</div>'}
-    <div class="calendar-grid">${dayNames.map((day,i)=>{
-      const due=entries.filter(e=>effectiveEntryDueOn(e,week[i]));
-      const skippedToday=i===today?due.filter(e=>isSkippedToday(e.id,'sera')):[];
-      const base=effectiveDueProducts('sera',week[i]).filter(p=>!isStrongActive(p));
-      return `<button class="day-card calendar-day ${due.length?'':'rest'} ${i===today?'today':''}" data-action="calendar-day" data-day="${i}" aria-expanded="${calendarDay===i}">
-        <div class="day-head"><b>${day}${i===today?' · oggi':''}</b>
-        <span class="tag ${due.length?'gold':'sage'}">${due.length?'Sera attivo':'Sera di recupero'}</span></div>
-        ${due.length?due.map(e=>`<p class="small" style="margin:8px 0 2px"><b>${esc(e.marca?e.marca+' ':'')}${esc(e.nome)}</b>
-          <span class="tiny">· ${esc(e.kind)}${e.source==='planned'?' · pianificato':''}${skippedToday.includes(e)?' · saltato oggi':''}</span></p>`).join('')
-          :'<p class="small" style="margin:8px 0 2px">Detersione delicata e idratazione.</p>'}
-        ${base.length?`<p class="tiny" style="margin:2px 0">Routine sera: ${base.map(p=>esc(p.nome)).join(', ')}</p>`:''}
-        <p class="tiny" style="margin:2px 0">Mattina dopo: ${spfDue((i+1)%7)?'protezione solare ✓':'protezione solare da aggiungere'}</p>
-      </button>`}).join('')}</div>
-    ${detail}
-    <div class="card"><div class="section-head"><div><h2>I tuoi attivi</h2>
-      <p>Giorni, pausa e introduzione graduale: gli stessi controlli valgono in Oggi.</p></div></div>
-      ${entries.map(entryControlsHtml).join('')}
-    </div>
-    ${plannedFormHtml()}
-    <details><summary>Vedi la settimana di esempio</summary>
-      <div class="calendar-grid" style="margin-top:10px">${exampleWeek().map(x=>`
-        <div class="day-card ${x.rest?'rest':''}"><div class="day-head"><b>${dayNames[x.day]}</b>
-        <span class="example-badge">Esempio</span></div>
-        <p class="small" style="margin:8px 0 2px"><b>Sera:</b> ${esc(x.evening)}</p>
-        <p class="tiny" style="margin:2px 0">Mattina dopo: ${esc(x.morning)}</p></div>`).join('')}</div>
-    </details>
-    ${rulesHtml()}
-    ${ingredientRulesHtml()}`;
+  const chip=(p,when,day)=>`<span class="week-chip">${esc(p.nome)}<button data-action="calendar-remove" data-id="${esc(p.id)}" data-when="${when}" data-day="${day}" aria-label="Togli ${esc(p.nome)}">×</button></span>`;
+  const cell=(when,day)=>`<div class="week-period">${when==='mattina'?'☀ Mattina':'☾ Sera'}</div>
+    <div class="week-cell" data-drop-when="${when}" data-drop-day="${day}">${prodotti.filter(p=>productDays(p.id,when).includes(day)).map(p=>chip(p,when,day)).join('')||'<span class="tiny">—</span>'}</div>`;
+  $('calendarList').innerHTML=`
+    <div class="week-scroll"><div class="week-grid">${week.map((date,day)=>`
+      <div class="week-day ${day===today?'today':''}"><h3>${dayNames[day]}${day===today?' · oggi':''}</h3>
+      <div class="date">${date.getDate()}/${date.getMonth()+1}</div>${cell('mattina',day)}${cell('sera',day)}</div>`).join('')}</div></div>
+    <div class="section-head" style="margin-top:18px"><div><h2>I tuoi prodotti</h2><p>Trascinali su un giorno, oppure tocca + per scegliere mattina, sera e giorni.</p></div></div>
+    ${prodotti.length?prodotti.map(p=>`<div class="plan-product" draggable="true" data-drag-id="${esc(p.id)}">${thumb(p)}
+      <div><div class="meta">${esc(p.marca)} · ${esc(p.tipo)}</div><b>${esc(p.nome)}</b></div>
+      <button class="plan-add" data-action="calendar-assign" data-id="${esc(p.id)}" aria-label="Assegna ${esc(p.nome)} ai giorni">+</button></div>`).join('')
+      :'<div class="empty">Il Beauty case è vuoto. Aggiungi prima un prodotto, poi lo metti nel calendario.</div>'}`+ingredientRulesHtml();
+  document.querySelectorAll('[data-drag-id]').forEach(el=>{
+    el.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',el.dataset.dragId));
+  });
+  document.querySelectorAll('[data-drop-day]').forEach(el=>{
+    el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag-over')});
+    el.addEventListener('dragleave',()=>el.classList.remove('drag-over'));
+    el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drag-over');
+      const id=e.dataTransfer.getData('text/plain');const when=el.dataset.dropWhen;const day=Number(el.dataset.dropDay);
+      if(id)setProductDays(id,when,[...productDays(id,when),day]);});
+  });
 }
 
-// ---- Diario della pelle: interfaccia ----
 function ensureDiaryDraft(date=todayKey()){
   if(!diaryDraft||diaryDraft.date!==date){
     const e=diary.entries[date];
@@ -4146,6 +4127,8 @@ document.addEventListener('click',async event=>{
       saveAll();renderAll();openChecklistStep(el.dataset.period,el.dataset.index);
     }
   }
+  else if(action==='calendar-assign')openAssignProduct(el.dataset.id);
+  else if(action==='calendar-remove')setProductDays(el.dataset.id,el.dataset.when,productDays(el.dataset.id,el.dataset.when).filter(d=>d!==Number(el.dataset.day)));
   else if(action==='skin-test-toggle'){skinTestOpen=!skinTestOpen;renderProfile()}
   else if(action==='moment'){momento=el.dataset.when;renderHome()}
   else if(action==='quick-search'||action==='missing-search'){openWebSearch(el.dataset.query)}
@@ -4629,6 +4612,11 @@ document.addEventListener('submit',event=>{
     if(data.ean&&!validateBarcode(data.ean).valid){toast(validateBarcode(data.ean).message);return}
     if(manualPhotoData)data.immagine=manualPhotoData;
     if(addToCollection(normalizeProduct(data))){manualPhotoData='';event.target.reset();setManualForm(false)}
+  }
+  else if(event.target.id==='assignForm'){
+    const id=event.target.dataset.id;
+    for(const when of['mattina','sera'])setProductDays(id,when,[...event.target.querySelectorAll(`input[name="${when}"]:checked`)].map(x=>Number(x.value)));
+    closeModal();toast('Calendario aggiornato');
   }
   else if(event.target.id==='editForm'){
     const data=Object.fromEntries(new FormData(event.target).entries());
