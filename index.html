@@ -196,12 +196,12 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
     <div id="shoppingAlerts"></div>
     <div class="card">
       <div class="section-head">
-        <div><h2>Beauty case</h2><p>I tuoi prodotti, divisi per brand. Entra in routine solo ciò che scegli tu.</p></div>
+        <div><h2>Beauty case</h2><p>Tutti i prodotti che possiedi. Aggiungili cercando sul web, inserendo il codice a barre o a mano.</p></div>
       </div>
       <div class="actions" style="margin:0 0 12px">
-        <button class="btn" data-action="scan-open" data-context="prodotti">▦ Scansiona barcode</button>
-        <button class="btn secondary" data-action="manual-toggle" aria-expanded="false">＋ Aggiungi a mano</button>
-        <button class="btn ghost" data-action="nav" data-screen="scopri">Cerca online</button>
+        <button class="btn" data-action="nav" data-screen="scopri">⌕ Cerca sul web</button>
+        <button class="btn secondary" data-action="scan-open" data-context="prodotti">▦ Inserisci codice a barre</button>
+        <button class="btn ghost" data-action="manual-toggle" aria-expanded="false">＋ Aggiungi a mano</button>
       </div>
       <div class="segmented">
         <button id="tabCollection" data-action="collection-tab" data-tab="collection">Prodotti</button>
@@ -304,7 +304,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.2</footer>
+  <footer class="app-version">Version 11.3</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -351,7 +351,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.2';
+const APP_VERSION='11.3';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -2503,28 +2503,22 @@ async function processInciPhoto(file,prefix){
 function barcodeModalHtml(message=''){
   const support=barcodeSupport();
   const canScan=support.detector&&support.camera&&support.secure;
-  return `<div class="modal-head"><div><div class="meta">Aggiungi un prodotto</div><h2>Scansiona il barcode</h2></div>
+  return `<div class="modal-head"><div><div class="meta">Aggiungi al Beauty case</div><h2>Inserisci il codice a barre</h2></div>
     <button class="close" data-action="modal-close">×</button></div>
-    <p class="muted">La fotocamera si accende solo se tocchi il pulsante qui sotto e si spegne appena il codice è letto o chiudi questa finestra.
-    Il video resta sul tuo dispositivo: a uscire, se serve, sono solo le cifre del codice, inviate a Open Beauty Facts quando il catalogo Lumia non conosce il prodotto.</p>
+    <p class="muted">Scrivi le cifre che trovi sotto le barre sul retro del prodotto. Lumia cerca quel codice esatto prima nel catalogo e poi su Open Beauty Facts, poi ti mostra il prodotto trovato da confermare prima di aggiungerlo al Beauty case.</p>
     ${message?`<div class="notice warn">${esc(message)}</div>`:''}
-    <div id="scanStage">
-    ${canScan?`<div class="actions"><button class="btn" data-action="scan-start">Attiva la fotocamera</button></div>
-      <p class="tiny">Inquadra le barre sul retro del prodotto, con buona luce e senza riflessi.</p>`
-    :`<div class="notice info">Su questo browser la scansione con fotocamera non è disponibile${support.detector?'':' (manca il lettore barcode nativo: succede per esempio su alcune versioni di Safari su iPhone)'}.
-      Nessun vicolo cieco: scrivi le cifre sotto le barre qui sotto${support.detector?', oppure scegli una foto del codice dalla galleria':''}.</div>`}
-    </div>
     <form id="scanManualForm">
-      <label for="scanManualCode">Oppure scrivi il codice a barre</label>
+      <label for="scanManualCode">Codice a barre</label>
       <div class="search-box">
         <input id="scanManualCode" name="code" inputmode="numeric" autocomplete="off" placeholder="Es. 4006381333931">
         <button class="btn" type="submit">Cerca il prodotto</button>
       </div>
-      <p class="tiny">Accetto EAN-13, EAN-8 e UPC-A, con controllo della cifra finale.</p>
+      <p class="tiny">Accetto EAN-13, EAN-8 e UPC-A e controllo la cifra finale, così una cifra copiata male viene segnalata subito. A uscire dal telefono sono solo le cifre del codice, se serve interrogare Open Beauty Facts.</p>
     </form>
-    ${support.detector?`<label for="scanPhotoFile">Foto del codice dalla galleria</label>
-      <input id="scanPhotoFile" type="file" accept="image/*">
-      <p class="tiny">La foto viene letta solo su questo dispositivo e non viene salvata.</p>`:''}
+    <div id="scanStage">
+    ${canScan?`<div class="actions"><button class="btn ghost" data-action="scan-start">Oppure usa la fotocamera</button></div>`
+    :`<p class="tiny">Su questo telefono la scansione con fotocamera non è disponibile: nessun problema, il codice scritto qui sopra fa lo stesso lavoro.</p>`}
+    </div>
     <div class="actions"><button class="btn ghost" data-action="scan-manual-add">Aggiungi a mano senza codice</button></div>`;
 }
 function openBarcodeScanner(context='prodotti'){
@@ -2625,7 +2619,7 @@ function barcodePreviewHtml(result){
   return `<div class="modal-head"><div><div class="meta">Codice ${esc(result.code)}</div><h2>${p.nome?'È questo il prodotto?':'Aggiungi il prodotto'}</h2></div>
     <button class="close" data-action="modal-close">×</button></div>
     ${sourceBanner}
-    ${duplicate?`<div class="notice info">Questo prodotto è già nella tua collezione${duplicate.ean?' (stesso codice a barre)':''}: non lo duplico. Puoi comunque aggiungerlo alla routine dai pulsanti qui sotto.</div>`:''}
+    ${duplicate?`<div class="notice info">Questo prodotto è già nel tuo Beauty case${duplicate.ean?' (stesso codice a barre)':''}: non lo duplico. Puoi comunque aggiungerlo alla routine dai pulsanti qui sotto.</div>`:''}
     ${wishDuplicate&&!duplicate?`<div class="notice info">Questo codice è già nella lista “Da comprare”.</div>`:''}
     <form id="scanSaveForm">
       <div class="product-top">${thumb(p,true)}<div class="product-info">
@@ -2649,11 +2643,11 @@ function barcodePreviewHtml(result){
         <div class="full"><label>Note</label><textarea name="note">${esc(p.note||'')}</textarea></div>
       </div>
       <div class="actions">
-        <button class="btn" type="button" data-action="scan-save" data-target="collection">${duplicate?'È già in collezione ✓':'Salva nella collezione'}</button>
-        <button class="btn secondary" type="button" data-action="scan-save" data-target="routine-mattina">Collezione + routine mattina</button>
-        <button class="btn secondary" type="button" data-action="scan-save" data-target="routine-sera">Collezione + routine sera</button>
+        <button class="btn" type="button" data-action="scan-save" data-target="collection">${duplicate?'È già nel Beauty case ✓':'Salva nel Beauty case'}</button>
+        <button class="btn secondary" type="button" data-action="scan-save" data-target="routine-mattina">Beauty case + routine mattina</button>
+        <button class="btn secondary" type="button" data-action="scan-save" data-target="routine-sera">Beauty case + routine sera</button>
         <button class="btn ghost" type="button" data-action="scan-save" data-target="wishlist">Metti in “Da comprare”</button>
-        <button class="btn ghost" type="button" data-action="scan-again">Scansiona un altro</button>
+        <button class="btn ghost" type="button" data-action="scan-again">Inserisci un altro codice</button>
       </div>
     </form>`;
 }
@@ -2681,8 +2675,8 @@ function saveScannedProduct(target){
     momento=when;
   }
   saveAll();closeModal();renderAll();
-  toast(existing?'Prodotto già in collezione: nessun duplicato creato'
-    :target.startsWith('routine')?'Salvato in collezione e aggiunto alla routine':'Salvato nella collezione');
+  toast(existing?'Prodotto già nel Beauty case: nessun duplicato creato'
+    :target.startsWith('routine')?'Salvato nel Beauty case e aggiunto alla routine':'Salvato nel Beauty case');
   if(scanContext==='onboarding')navigate('oggi');
 }
 function renderManualForm(){
@@ -2706,7 +2700,7 @@ function renderManualForm(){
       <div class="full"><label>INCI completo (facoltativo)</label><textarea id="manualInci" name="ingredienti" placeholder="Incolla la lista ingredienti dell’etichetta: resta solo su questo dispositivo e rende l’analisi conflitti più affidabile"></textarea>
       ${inciPhotoHtml('manual')}</div>
       <div class="full"><label>Note</label><textarea name="note" placeholder="Dove l’hai comprato, come ti trovi..."></textarea></div>
-    </div><div class="actions"><button class="btn" type="submit">Salva nella collezione</button></div></form>`;
+    </div><div class="actions"><button class="btn" type="submit">Salva nel Beauty case</button></div></form>`;
 }
 function conflictHtml(c){
   const dayNames=['lunedì','martedì','mercoledì','giovedì','venerdì','sabato','domenica'];
@@ -3567,8 +3561,8 @@ function groupActionButtons(g,detail=false){
   const p={marca:g.marca,nome:g.nome,ml:g.ml};
   const addAction=detail?'detail-add-group':'add-group',wishAction=detail?'detail-wish-group':'wish-group';
   const collection=inCollectionProduct(p)
-    ?'<button class="btn soft" disabled aria-disabled="true">Nella collezione ✓</button>'
-    :`<button class="btn" data-action="${addAction}" data-index="${g.index}">＋ Alla collezione</button>`;
+    ?'<button class="btn soft" disabled aria-disabled="true">Nel Beauty case ✓</button>'
+    :`<button class="btn" data-action="${addAction}" data-index="${g.index}">＋ Nel Beauty case</button>`;
   const wish=inWishlistProduct(p)
     ?'<button class="btn soft" disabled aria-disabled="true">Già in Da comprare ✓</button>'
     :`<button class="btn secondary" data-action="${wishAction}" data-index="${g.index}">Da comprare</button>`;
@@ -4045,7 +4039,7 @@ document.addEventListener('click',async event=>{
     detailModal(p,`<div class="divider"></div><h3>Offerte trovate</h3>${g.offers.map(o=>`<div class="offer"><span>${esc(o.sito)}${o.disponibilita?' · '+esc(o.disponibilita):''}${isStaleOffer(o)?' · prezzo non recente':''}</span><span><b>${money(offerTotal(o))}</b>${o.spedizione!=null?' <small>incl. spedizione</small>':''}${o.url?' · <a href="'+esc(o.url)+'" target="_blank" rel="noopener">Apri</a>':''}</span></div>`).join('')}
       <div class="actions">${groupActionButtons({...g,index:Number(el.dataset.index)},true)}</div>`);
   }
-  else if(action==='detail-add-group'){const g=visibleGroups[Number(el.dataset.index)];if(g){el.disabled=true;if(addToCollection(productFromGroup(g)))closeModal();else{el.textContent='Nella collezione ✓';el.classList.add('soft')}}}
+  else if(action==='detail-add-group'){const g=visibleGroups[Number(el.dataset.index)];if(g){el.disabled=true;if(addToCollection(productFromGroup(g)))closeModal();else{el.textContent='Nel Beauty case ✓';el.classList.add('soft')}}}
   else if(action==='detail-wish-group'){const g=visibleGroups[Number(el.dataset.index)];if(g){el.disabled=true;if(addToWishlist(productFromGroup(g)))closeModal();else{el.textContent='Già in Da comprare ✓';el.classList.add('soft')}}}
   else if(action==='add-search-name'){
     const brand=extractBrand(searchQuery,searchQuery);
