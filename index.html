@@ -247,7 +247,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
     <div class="card"><div class="section-head"><div><h2>Prodotti terminati</h2><p>I prodotti che hai avuto e finito. Dai un voto da 1 a 5 e aggiungi una nota.</p></div></div>
     <div id="catalogoList"></div></div>
   </section>
-  <footer class="app-version">Version 11.39</footer>
+  <footer class="app-version">Version 11.40</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -294,7 +294,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.39';
+const APP_VERSION='11.40';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -2265,16 +2265,15 @@ function renderHome(){
 }
 function productCard(p,mode='collection'){
   if(mode==='collection'){
-    return `<article class="product-card simple-product">
-      <button type="button" class="simple-product-button" data-action="product-detail" data-id="${esc(p.id)}" data-mode="collection" aria-label="Apri ${esc(p.marca)} ${esc(p.nome)}">
+    return `<article class="product-card simple-product" style="display:flex;align-items:center;gap:8px">
+      <button type="button" class="simple-product-button" style="flex:1;min-width:0" data-action="product-detail" data-id="${esc(p.id)}" data-mode="collection" aria-label="Apri ${esc(p.marca)} ${esc(p.nome)}">
         ${thumb(p,true)}
         <span class="product-info">
           <span class="meta">${esc(p.marca)} · ${esc(categoryLabel(p.tipo))}${p.ml?' · '+esc(p.ml):''}</span>
           <span class="simple-product-name">${esc(p.nome)}</span>
         </span>
-        <span class="simple-product-arrow" aria-hidden="true">›</span>
       </button>
-      <button type="button" class="btn secondary" style="margin-top:8px" data-action="product-finished" data-id="${esc(p.id)}">Finito</button>
+      <button type="button" data-action="product-finished" data-id="${esc(p.id)}" aria-label="Segna come finito: ${esc(p.marca)} ${esc(p.nome)}" title="Finito" style="flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid #d8bfa8;background:#fffaf3;color:#9c4a2f;font-size:18px;font-weight:800;cursor:pointer">✓</button>
     </article>`;
   }
   const exp=expiryInfo(p),price=parsePrice(p.prezzo);
@@ -2325,7 +2324,7 @@ function renderCatalogo(){
     <textarea data-catalog-note="${i}" rows="2" placeholder="Nota: com’è andata? Lo ricompreresti?" style="width:100%;margin-top:8px">${esc(e.note||'')}</textarea>
     <div class="actions"><button class="btn secondary" data-action="catalog-note-save" data-index="${i}">Salva nota</button>
     <button class="btn" data-action="catalog-readd" data-index="${i}">Riaggiungi al Beauty Case</button></div>
-  </article>`}).join(''):'<div class="empty">Qui finiranno i prodotti che termini. Nel Beauty Case tocca “Finito” accanto a un prodotto.</div>';
+  </article>`}).join(''):'<div class="empty">Qui finiranno i prodotti che termini. Nel Beauty Case tocca il ✓ a destra di un prodotto.</div>';
 }
 
 function macroOf(prod){
