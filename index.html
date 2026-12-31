@@ -215,6 +215,16 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <div id="manualForm" class="hidden"></div>
     </div>
     <div id="missingBasics"></div>
+    <div class="card flat">
+      <h2>Backup</h2>
+      <p class="muted">I tuoi prodotti sono salvati su questo telefono. Salva un backup per ritrovarli se cambi dispositivo o cancelli i dati del browser.</p>
+      <div class="actions">
+        <button class="btn" data-action="export">Salva backup</button>
+        <button class="btn secondary" data-action="import-trigger">Ripristina backup</button>
+      </div>
+      <input class="hidden" type="file" id="backupFile" accept=".json,application/json">
+      <p class="tiny">Il backup è un file che resta a te: Lumia non lo invia da nessuna parte. Le foto del diario non sono incluse.</p>
+    </div>
   </section>
 
   <section class="screen" id="screen-calendario" aria-label="Calendario attivi">
@@ -232,22 +242,12 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
         <div id="skinResult"></div>
       </div>
     </div>
-    <div class="card flat">
-      <h2>Backup</h2>
-      <p class="muted">I tuoi prodotti sono salvati su questo telefono. Salva un backup per ritrovarli se cambi dispositivo o cancelli i dati del browser.</p>
-      <div class="actions">
-        <button class="btn" data-action="export">Salva backup</button>
-        <button class="btn secondary" data-action="import-trigger">Ripristina backup</button>
-      </div>
-      <input class="hidden" type="file" id="backupFile" accept=".json,application/json">
-      <p class="tiny">Il backup è un file che resta a te: Lumia non lo invia da nessuna parte. Le foto del diario non sono incluse.</p>
-    </div>
   </section>
   <section class="screen" id="screen-catalogo" aria-label="Prodotti terminati">
     <div class="card"><div class="section-head"><div><h2>Prodotti terminati</h2><p>I prodotti che hai avuto e finito. Dai un voto da 1 a 5 e aggiungi una nota.</p></div></div>
     <div id="catalogoList"></div></div>
   </section>
-  <footer class="app-version">Version 11.35</footer>
+  <footer class="app-version">Version 11.36</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -294,7 +294,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.35';
+const APP_VERSION='11.36';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
