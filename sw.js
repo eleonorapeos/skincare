@@ -1,4 +1,4 @@
-const CACHE = 'lumia-v1125';
+const CACHE = 'lumia-v1126';
 self.addEventListener('install', event => {
   self.skipWaiting();
 });
