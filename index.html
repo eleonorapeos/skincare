@@ -205,46 +205,6 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
     <div id="missingBasics"></div>
   </section>
 
-  <section class="screen" id="screen-scopri" aria-label="Cerca prodotti">
-    <div id="onboardingReturnScopri"></div>
-    <div class="hero">
-      <div class="eyebrow">Scopri e confronta</div>
-      <h2>Scrivi il nome.<br>Io metto in ordine il resto.</h2>
-      <p>Brand, categoria, formato, prezzo al litro, negozio e compatibilità con la tua pelle: tutto nella stessa scheda.</p>
-    </div>
-    <div class="card">
-      <form id="searchForm">
-        <label for="searchInput">Prodotto, brand o bisogno</label>
-        <div class="search-box">
-          <input id="searchInput" autocomplete="off" placeholder="Es. La Roche-Posay Cicaplast">
-          <button class="btn" type="submit">Cerca</button>
-        </div>
-      </form>
-      <div id="searchSuggestions"></div>
-      <div id="sourceStatus"></div>
-      <div id="searchProgress"></div>
-      <div id="searchToolbar"></div>
-      <div id="searchResults" aria-live="polite"></div>
-    </div>
-    <div class="card flat">
-      <div class="section-head"><div><h2>Fonti prezzi</h2><p>Catalogo gratuito aggiornato due volte al giorno, prezzi live dai negozi leggibili e feed XML/CSV se ne colleghi uno.</p></div></div>
-      <div class="source-grid">
-        <div class="source"><b>Notino</b><span>Ricerca live Italia</span></div>
-        <div class="source"><b>Tuttofarma</b><span>Ricerca live</span></div>
-        <div class="source"><b>PromoFarma</b><span>Ricerca live</span></div>
-        <div class="source"><b>Lookfantastic</b><span>Ricerca live</span></div>
-        <div class="source"><b>Catalogo Lumia</b><span id="catalogStatus">Gratuito · in costruzione</span></div>
-        <div class="source"><b>Open Beauty Facts</b><span>Ingredienti e PAO</span></div>
-      </div>
-      <div id="feedStatus"></div>
-      <div class="actions">
-        <button class="btn secondary" data-action="feed-file">Importa feed XML / CSV</button>
-        <button class="btn ghost" data-action="manage-sources">Gestisci le fonti</button>
-      </div>
-      <input class="hidden" type="file" id="feedFile" accept=".xml,.rss,.csv,.tsv,.json,.txt">
-    </div>
-  </section>
-
   <section class="screen" id="screen-calendario" aria-label="Calendario attivi">
     <div class="hero">
       <div class="eyebrow">Calendario attivi</div>
@@ -289,13 +249,12 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.11</footer>
+  <footer class="app-version">Version 11.12</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
   <button class="active" data-action="nav" data-screen="oggi"><span aria-hidden="true">☀</span>Oggi</button>
   <button data-action="nav" data-screen="prodotti"><span aria-hidden="true">▣</span>Beauty case</button>
-  <button data-action="nav" data-screen="scopri"><span aria-hidden="true">⌕</span>Scopri</button>
   <button data-action="nav" data-screen="calendario"><span aria-hidden="true">▦</span>Calendario</button>
   <button data-action="nav" data-screen="pelle"><span aria-hidden="true">○</span>Pelle</button>
 </nav>
@@ -336,7 +295,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.11';
+const APP_VERSION='11.12';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -3158,7 +3117,7 @@ function feedStatusHtml(){
   return `<div class="notice ok"><b>${esc(feedMeta.name)}</b><br>${feedMeta.count} prodotti importati · aggiornato il ${new Date(feedMeta.updatedAt).toLocaleString('it-IT')}</div>`;
 }
 function renderFeedManager(){
-  $('feedStatus').innerHTML=feedStatusHtml();
+  const feedStatusEl=$('feedStatus');if(feedStatusEl)feedStatusEl.innerHTML=feedStatusHtml();
   $('feedManager').innerHTML=`${feedStatusHtml()}
     <p class="muted small">Il catalogo gratuito Lumia si aggiorna da solo due volte al giorno da sitemap pubbliche, dati strutturati dei negozi e Open Beauty Facts. I feed prodotto affiliati restano un extra: di solito li fornisce un programma affiliati con un link personale. Lumia sa leggere Google Merchant RSS/XML, XML generico, CSV/TSV e JSON, poi classifica brand e categoria automaticamente.</p>
     <label for="feedUrl">URL del feed autorizzato</label>
@@ -3459,38 +3418,8 @@ function localSearchSuggestions(typed=''){
     :[];
   return{recent:[],quick:[...new Set([...matches,...brandMatches,...titleMatches])].slice(0,8)};
 }
-function renderSearchSuggestions(typed=''){
-  const {recent,quick}=localSearchSuggestions(typed);
-  $('searchSuggestions').innerHTML=`
-    ${recent.length?`<label>Ricerche recenti</label><div class="chips">${recent.map(q=>`<button class="chip" data-action="quick-search" data-query="${esc(q)}">${esc(q)}</button>`).join('')}
-      <button class="chip" data-action="clear-recent">Cancella</button></div>`:''}
-    ${quick.length?`<label>${typed?'Suggerimenti sul dispositivo':'Prova a cercare'}</label><div class="chips">${quick.map(q=>`<button class="chip brand-chip" data-action="quick-search" data-query="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:''}`;
-  $('sourceStatus').innerHTML=`<p class="tiny">Fonti gratuite: catalogo Lumia${catalogMeta?.offers?` (${catalogMeta.offers} offerte, aggiornato ${esc(catalogMeta.generatedLabel)})`:''}, ricerca live web + Notino/Tuttofarma/PromoFarma/Lookfantastic${feedMeta?' · Feed collegato: '+esc(feedMeta.name)+' ('+feedMeta.count+' prodotti)':''}. Prezzi e disponibilità vanno ricontrollati nel negozio.</p>`;
-}
-function renderSearchProgress(){
-  const el=$('searchProgress');if(!el)return;
-  if(!searchRun||!searchQuery){el.innerHTML='';return}
-  const run=searchRun;
-  const settled=run.sources.filter(source=>['done','failed','timeout','cancelled','skipped'].includes(source.status)).length;
-  const running=run.sources.some(source=>source.status==='running'||source.status==='pending');
-  const elapsed=Math.max(0,((run.finishedAt||Date.now())-run.startedAt)/1000);
-  const elapsedLabel=elapsed.toFixed(elapsed<10?1:0).replace('.',',');
-  const failed=run.sources.filter(source=>['failed','timeout'].includes(source.status));
-  const cacheNote=searchCacheAt?` · risultati salvati ${esc(searchCacheLabel({at:searchCacheAt}))}`:'';
-  el.innerHTML=`<div class="search-progress" role="status">
-    <b>${running?`Ricerca in corso: ${settled} fonti su ${run.sources.length} concluse · ${elapsedLabel} s`
-      :run.cancelled?`Ricerca annullata · risultati parziali conservati · ${elapsedLabel} s`
-      :`Ricerca conclusa: ${settled} fonti su ${run.sources.length} · ${elapsedLabel} s`}</b>${cacheNote}
-    <div class="source-states">${run.sources.map(source=>`<span class="source-state ${esc(source.status)}">${esc(source.label)}: ${esc(searchSourceStateLabel(source))}</span>`).join('')}</div>
-    ${run.sources.some(source=>source.id==='live')?'<p class="tiny">La ricerca live è un servizio unico per i negozi: Lumia non può sapere quale negozio ha risposto per primo, quindi la conta come una sola fonte.</p>':''}
-    ${searchPendingOffers?`<p><b>Nuovi risultati pronti.</b> Non riordino la lista mentre scorri.</p>`:''}
-    <div class="actions">
-      ${running?'<button class="btn secondary" data-action="search-cancel">Annulla ricerca</button>':''}
-      ${searchPendingOffers?'<button class="btn" data-action="search-apply-new">Mostra nuovi risultati</button>':''}
-      ${failed.map(source=>`<button class="btn ghost" data-action="search-retry-source" data-source="${esc(source.id)}">Riprova ${esc(source.label)}</button>`).join('')}
-      ${!running?'<button class="btn ghost" data-action="search-refresh">Aggiorna prezzi</button>':''}
-    </div></div>`;
-}
+function renderSearchSuggestions(){}
+function renderSearchProgress(){}
 function canonicalShop(name,url=''){
   const text=norm((name||'')+' '+(url||''));
   if(text.includes('promofarma'))return 'PromoFarma';
@@ -3683,78 +3612,40 @@ function groupActionButtons(g,detail=false){
   return collection+wish;
 }
 function renderSearch(){
-  renderSearchSuggestions();renderSearchProgress();
-  if(searchLoading&&!searchOffers.length){$('searchToolbar').innerHTML='';$('searchResults').innerHTML='<p class="muted">Prima il catalogo sul dispositivo, poi le fonti live man mano che rispondono…</p><div class="skeleton"></div><div class="skeleton"></div>';return}
-  if(!searchQuery){$('searchToolbar').innerHTML='';$('searchResults').innerHTML=`<div class="empty"><span class="symbol">⌕</span>Cerca un prodotto che hai, che vuoi comprare o un bisogno della pelle.<br>Esempio: “siero macchie”, “CeraVe”, “protezione solare pelle grassa”.</div>`;return}
-  const brandMap=new Map();searchOffers.forEach(o=>{if(!brandMap.has(norm(o.marca)))brandMap.set(norm(o.marca),o.marca)});const brands=['Tutti',...brandMap.values()].sort((a,b)=>a==='Tutti'?-1:b==='Tutti'?1:a.localeCompare(b,'it'));
-  const cats=['Tutte',...new Set(searchOffers.map(o=>o.tipo))].sort((a,b)=>CATEGORY_ORDER.indexOf(a)-CATEGORY_ORDER.indexOf(b));
-  const shops=['Tutti',...new Set(searchOffers.map(o=>o.sito))].sort((a,b)=>a==='Tutti'?-1:b==='Tutti'?1:a.localeCompare(b,'it'));
-  if(!brands.includes(searchFilters.brand))searchFilters.brand='Tutti';
-  if(!cats.includes(searchFilters.category))searchFilters.category='Tutte';
-  if(!shops.includes(searchFilters.shop))searchFilters.shop='Tutti';
-  $('searchToolbar').innerHTML=`
-    <div class="chips" aria-label="Brand trovati">${brands.map(b=>`<button class="chip ${searchFilters.brand===b?'active':''}" data-action="search-brand" data-value="${esc(b)}">${esc(b)}</button>`).join('')}</div>
-    <div class="toolbar">
-      <select id="searchCategory" aria-label="Categoria">${cats.map(c=>`<option ${searchFilters.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
-      <select id="searchShop" aria-label="Negozio">${shops.map(s=>`<option ${searchFilters.shop===s?'selected':''}>${esc(s)}</option>`).join('')}</select>
-      <select id="searchSort" aria-label="Ordinamento">
-        <option value="relevance" ${searchFilters.sort==='relevance'?'selected':''}>Più pertinenti</option>
-        <option value="priceAsc" ${searchFilters.sort==='priceAsc'?'selected':''}>Prezzo crescente</option>
-        <option value="priceDesc" ${searchFilters.sort==='priceDesc'?'selected':''}>Prezzo decrescente</option>
-        <option value="per100" ${searchFilters.sort==='per100'?'selected':''}>Miglior € / 100 ml</option>
-        <option value="brand" ${searchFilters.sort==='brand'?'selected':''}>Brand A–Z</option>
-      </select>
-      <select id="searchAvailability" aria-label="Disponibilità">
-        <option value="tutte" ${!searchFilters.availableOnly?'selected':''}>Tutte le disponibilità</option>
-        <option value="disponibili" ${searchFilters.availableOnly?'selected':''}>Solo disponibili</option>
-      </select>
-      <select id="searchBudget" aria-label="Budget">
-        <option value="tutti" ${searchFilters.budget==='tutti'?'selected':''}>Tutti i prezzi</option>
-        ${[20,40,70,120].map(v=>`<option value="${v}" ${searchFilters.budget===String(v)?'selected':''}>Fino a € ${v}</option>`).join('')}
-      </select>
-    </div>
-    <p class="tiny">${esc(searchSourceNote||'')}</p>`;
-  let offers=searchOffers.filter(o=>(searchFilters.brand==='Tutti'||norm(o.marca)===norm(searchFilters.brand))&&
-    (searchFilters.category==='Tutte'||o.tipo===searchFilters.category)&&
-    (searchFilters.shop==='Tutti'||o.sito===searchFilters.shop)&&
-    (!searchFilters.availableOnly||isAvailableOffer(o))&&
-    (searchFilters.budget==='tutti'||(offerTotal(o)&&offerTotal(o)<=Number(searchFilters.budget))));
-  let groups=groupOffers(offers);
-  const per100=g=>g.best.prezzo&&g.mlValue?g.best.prezzo/g.mlValue*100:9999;
-  if(searchFilters.sort==='priceAsc')groups.sort((a,b)=>(offerTotal(a.best)??9999)-(offerTotal(b.best)??9999));
-  else if(searchFilters.sort==='priceDesc')groups.sort((a,b)=>(offerTotal(b.best)??-1)-(offerTotal(a.best)??-1));
-  else if(searchFilters.sort==='per100')groups.sort((a,b)=>per100(a)-per100(b));
-  else if(searchFilters.sort==='brand')groups.sort((a,b)=>(a.marca+' '+a.nome).localeCompare(b.marca+' '+b.nome,'it'));
-  else groups.sort((a,b)=>b.score-a.score||(offerTotal(a.best)??9999)-(offerTotal(b.best)??9999));
+  const root=$('searchResults');if(!root)return;
+  if(searchLoading&&!searchOffers.length){root.innerHTML='<p class="muted">Cerco i prodotti che corrispondono meglio…</p><div class="skeleton"></div><div class="skeleton"></div>';return}
+  if(!searchQuery){root.innerHTML='';return}
+  let groups=groupOffers(searchOffers).sort((a,b)=>b.score-a.score).slice(0,20);
   visibleGroups=groups;
   if(!groups.length){
-    const filtered=searchOffers.length>0;
-    $('searchResults').innerHTML=`<div class="empty"><span class="symbol">○</span>${filtered
-      ?'Nessun risultato con questi filtri per “'+esc(searchQuery)+'”.<br>Prova a togliere un filtro: le offerte trovate sono '+searchOffers.length+'.'
-      :'Nessun risultato convincente per “'+esc(searchQuery)+'”.<br>Prova con brand e nome completo, oppure aggiungilo a mano.'}
-    <div class="actions">${filtered?'<button class="btn" data-action="search-reset-filters">Mostra tutte le offerte</button>':''}
-    <button class="btn secondary" data-action="add-search-name">Aggiungi con questo nome</button>
-    <button class="btn ghost" data-action="manual-open">Aggiungi a mano</button></div></div>`;return}
-  const priceAnomalies=priceAnomaliesFor(groups);
-  const byBrand=new Map();groups.forEach((g,i)=>{const bk=norm(g.marca);if(!byBrand.has(bk))byBrand.set(bk,{label:g.marca,items:[]});byBrand.get(bk).items.push({...g,index:i,priceAnomaly:priceAnomalies.has(i)})});
-  $('searchResults').innerHTML=[...byBrand.entries()].map(([brand,wrap])=>{const items=wrap.items;
-    const min=Math.min(...items.map(g=>offerTotal(g.best)??9999));
-    return `<div class="brand-group"><div class="brand-head"><h3>${esc(wrap.label||brand)}</h3><span>${items.length} ${items.length===1?'prodotto':'prodotti'}${min<9999?'<br>da '+money(min):''}</span></div>
-    ${items.map(g=>{const p={...g.best,nome:g.nome,marca:g.marca,tipo:g.tipo,attivi:g.attivi,prezzo:g.best.prezzo,immagine:g.img||g.best.immagine};
-      const unit=g.best.prezzo&&g.mlValue?g.best.prezzo/g.mlValue*100:null;
-      return `<article class="product-card"><div class="product-top">${thumb(p,true)}<div class="product-info">
-        <div class="meta">${esc(g.marca)} · ${esc(g.tipo)}${g.ml?' · '+esc(g.ml):''}</div><h3>${esc(g.nome)}</h3>
-        <div class="tags"><span class="tag">${esc(whenLabel(p))}</span>${g.offers.length>1?`<span class="tag sage">${g.offers.length} offerte</span>`:''}
-        ${g.best.sourceType==='feed'?'<span class="tag gold">Feed XML</span>':''}${g.best.sourceType==='catalog'?'<span class="tag sage">Catalogo gratuito</span>':''}${g.best.ufficiale?'<span class="tag gold">Sito ufficiale</span>':''}</div>
-        ${g.attivi?`<p class="small muted" style="margin:4px 0">Attivi: ${esc(g.attivi)}</p>`:''}
-        ${suitability(p)?`<p class="small" style="margin:4px 0">${esc(suitability(p))}</p>`:''}
-      </div></div>
-      <div class="price-row"><div class="price">${money(offerTotal(g.best))}${unit?`<span class="unit-price">${money(unit)} / 100 ${esc(g.mlUnit||'ml')}</span>`:''}${g.best.spedizione!=null?`<span class="shipping-note">incl. spedizione ${money(g.best.spedizione)}</span>`:''}</div>
-      <span class="${g.priceAnomaly?'tag gold':'best'}">${g.priceAnomaly?'Prezzo da ricontrollare':g.offers.length>1?'Miglior prezzo tra '+g.offers.length+' offerte':'Prezzo trovato'}</span></div>
-      <div class="offers">${g.offers.map((o,j)=>`<div class="offer"><span>${j===0?'★ ':''}${esc(o.sito)}${o.ufficiale?' · ufficiale':''}${o.disponibilita?` · ${esc(o.disponibilita)}`:''}${o.updatedAt?` · agg. ${esc(new Date(o.updatedAt).toLocaleDateString('it-IT'))}`:''}${isStaleOffer(o)?' · prezzo non recente':''}${o.anomalia?' · prezzo anomalo':''}</span>
-        <span><b>${money(offerTotal(o))}</b>${o.spedizione!=null?` <small>(${money(o.prezzo)} + sped. ${money(o.spedizione)})</small>`:''} ${o.url?`· <a href="${esc(o.url)}" target="_blank" rel="noopener">Apri</a>`:''}</span></div>`).join('')}</div>
-      <div class="actions">${groupActionButtons(g)}
-      <button class="btn ghost" data-action="detail-group" data-index="${g.index}">Dettagli</button></div></article>`}).join('')}</div>`}).join('');
+    root.innerHTML=searchLoading?'<p class="muted">Cerco i prodotti che corrispondono meglio…</p>'
+      :`<div class="empty"><span class="symbol">○</span>Nessun prodotto trovato per “${esc(searchQuery)}”.<br>Controlla brand e nome, oppure aggiungilo manualmente.</div>`;
+    return;
+  }
+  root.innerHTML=groups.map((g,i)=>{
+    const prod={...g.best,nome:g.nome,marca:g.marca,tipo:g.tipo,immagine:g.img||g.best.immagine};
+    const already=inCollectionProduct({marca:g.marca,nome:g.nome,ml:g.ml});
+    return `<article class="product-card simple-product"><div class="simple-product-button">
+      ${thumb(prod,true)}
+      <span class="product-info"><span class="meta">${esc(g.marca)} · ${esc(categoryLabel(g.tipo))}${g.ml?' · '+esc(g.ml):''}</span>
+      <span class="simple-product-name">${esc(g.nome)}</span></span>
+      <button class="btn ${already?'soft':''}" data-action="add-group" data-index="${i}" ${already?'disabled':''}>${already?'Nel Beauty case ✓':'＋ Aggiungi'}</button>
+    </div></article>`;
+  }).join('');
+}
+function openWebSearch(query=''){
+  openModal(`<div class="modal-head"><div><div class="meta">Beauty case</div><h2>Cerca sul web</h2></div>
+    <button class="close" data-action="modal-close">×</button></div>
+    <form id="searchForm">
+      <label for="searchInput">Nome del prodotto o brand</label>
+      <div class="search-box">
+        <input id="searchInput" autocomplete="off" placeholder="Es. Veralab Luce Liquida" value="${esc(query)}">
+        <button class="btn" type="submit">Cerca</button>
+      </div>
+    </form>
+    <div id="searchResults" aria-live="polite" style="margin-top:14px"></div>`);
+  setTimeout(()=>$('searchInput')?.focus(),60);
+  if(query)searchProducts(query);else renderSearch();
 }
 function jsonp(url,timeout=30000,signal=null){
   return new Promise((resolve,reject)=>{const name='lumiaCb'+Date.now()+Math.random().toString(36).slice(2);
@@ -3894,7 +3785,7 @@ async function searchProducts(query,options={}){
   searchController?.cancel();
   searchQuery=query;searchScrolled=false;searchPendingOffers=null;searchCacheAt=0;
   searchFilters={brand:'Tutti',category:'Tutte',shop:'Tutti',sort:'relevance',budget:prefs.budget||'tutti',availableOnly:false};
-  $('searchInput').value=query;
+  const searchInputEl=$('searchInput');if(searchInputEl)searchInputEl.value=query;
   recentSearches=[query,...recentSearches.filter(q=>norm(q)!==norm(query))].slice(0,6);saveAll();
   const cached=options.forceRefresh?null:searchCacheEntry(readJSON('skincareSearchCache',null),query);
   if(cached){
@@ -4081,12 +3972,12 @@ document.addEventListener('click',async event=>{
   if(action==='nav')navigate(el.dataset.screen);
   else if(action==='add-product-menu'){openAddProductMenu()}
   else if(action==='add-manual'){closeModal();openManualForm()}
-  else if(action==='add-web'){closeModal();navigate('scopri')}
+  else if(action==='add-web'){openWebSearch()}
   else if(action==='add-barcode'){openBarcodeScanner('prodotti')}
   else if(action==='checklist-step'){openChecklistStep(el.dataset.period,el.dataset.index)}
   else if(action==='skin-test-toggle'){skinTestOpen=!skinTestOpen;renderProfile()}
   else if(action==='moment'){momento=el.dataset.when;renderHome()}
-  else if(action==='quick-search'||action==='missing-search'){closeModal();navigate('scopri');searchProducts(el.dataset.query)}
+  else if(action==='quick-search'||action==='missing-search'){openWebSearch(el.dataset.query)}
   else if(action==='clear-recent'){recentSearches=[];saveAll();renderSearchSuggestions()}
   else if(action==='check-step'){
     const when=el.dataset.when||momento;momento=when;
@@ -4101,7 +3992,7 @@ document.addEventListener('click',async event=>{
     if(!inRoutine(el.dataset.id,pickerWhen)){routineSel[pickerWhen].push(el.dataset.id);markIntroduced(el.dataset.id,pickerWhen)}
     momento=pickerWhen;saveAll();closeModal();renderAll();toast('Aggiunto alla routine '+pickerWhen);
   }
-  else if(action==='picker-search-online'){closeModal();navigate('scopri')}
+  else if(action==='picker-search-online'){openWebSearch()}
   else if(action==='picker-manual'){closeModal();openManualForm()}
   else if(action==='scan-open'){openBarcodeScanner(el.dataset.context||'prodotti')}
   else if(action==='scan-start'){startBarcodeCamera()}
@@ -4129,7 +4020,7 @@ document.addEventListener('click',async event=>{
   else if(action==='manual-toggle'){setManualForm($('manualForm').classList.contains('hidden'))}
   else if(action==='export')exportBackup();
   else if(action==='import-trigger')$('backupFile').click();
-  else if(action==='feed-file')$('feedFile').click();
+  else if(action==='feed-file')$('feedFile')?.click();
   else if(action==='feed-url')importFeedUrl($('feedUrl')?.value||'');
   else if(action==='feed-clear'){
     if(await confirmModal('Rimuovere il feed?','I prodotti importati dal feed non appariranno più in ricerca. Collezione e routine restano intatte.','Rimuovi')){
@@ -4150,7 +4041,7 @@ document.addEventListener('click',async event=>{
       $('searchResults')?.scrollIntoView({behavior:'smooth',block:'start'})}
   }
   else if(action==='search-brand'){searchFilters.brand=el.dataset.value;renderSearch()}
-  else if(action==='add-group'){const g=visibleGroups[Number(el.dataset.index)];if(g){el.disabled=true;if(!addToCollection(productFromGroup(g)))renderSearch()}}
+  else if(action==='add-group'){const g=visibleGroups[Number(el.dataset.index)];if(g){el.disabled=true;if(addToCollection(productFromGroup(g))){closeModal();navigate('prodotti')}else renderSearch()}}
   else if(action==='wish-group'){const g=visibleGroups[Number(el.dataset.index)];if(g){el.disabled=true;if(!addToWishlist(productFromGroup(g)))renderSearch()}}
   else if(action==='detail-group'){
     const g=visibleGroups[Number(el.dataset.index)];if(!g)return;
@@ -4248,7 +4139,7 @@ document.addEventListener('click',async event=>{
     saveAll();renderAll();window.scrollTo({top:0,behavior:'smooth'});
   }
   else if(action==='onboarding-search'){
-    onboarding={...(onboarding||{}),status:'pending',step:2};saveAll();navigate('scopri');
+    onboarding={...(onboarding||{}),status:'pending',step:2};saveAll();openWebSearch();
   }
   else if(action==='onboarding-propose'){
     const proposal=proposeRoutine(prodotti);
