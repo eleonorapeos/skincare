@@ -227,36 +227,12 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
   <section class="screen" id="screen-pelle" aria-label="Profilo pelle e impostazioni">
     <div id="profileHero"></div>
     <div class="card">
-      <div class="section-head"><div><h2>La mia pelle</h2><p>Sei risposte per consigli più sensati, senza promesse miracolose.</p></div></div>
+      <div class="section-head"><div><h2>Test della pelle</h2><p>Sei risposte per conoscere il tuo tipo di pelle.</p></div></div>
       <div class="actions"><button class="btn" data-action="skin-test-toggle" id="skinTestButton" aria-expanded="false">Fai il test della pelle</button></div>
       <div id="skinTestPanel" class="hidden">
         <div id="skinQuiz"></div>
         <div id="skinResult"></div>
       </div>
-    </div>
-    <div class="card" id="diarySection">
-      <div class="section-head"><div><h2>Diario della pelle</h2><p>Dieci secondi al giorno per capire come reagisce la pelle alla routine. Saltare un giorno non è un problema.</p></div></div>
-      <div id="diaryRoot"></div>
-    </div>
-    <div class="card">
-      <div class="section-head"><div><h2>Obiettivi e stile</h2><p>Servono a ordinare i consigli e a non proporti routine infinite.</p></div></div>
-      <div id="preferences"></div>
-    </div>
-    <div class="card" id="fontiSection">
-      <div class="section-head"><div><h2>Fonti e cataloghi</h2><p>Il catalogo gratuito Lumia e la ricerca live si aggiornano da soli. Qui sotto, solo se ti serve, puoi collegare un feed prodotti tuo.</p></div></div>
-      <details class="advanced" id="advancedFeeds">
-        <summary>Avanzate: feed CSV / JSON / XML</summary>
-        <div id="feedManager"></div>
-      </details>
-    </div>
-    <div class="card flat">
-      <h2>Tipi di pelle</h2>
-      <details><summary>Normale</summary><p>Equilibrata, né lucida né secca, con pori poco visibili. L’obiettivo è mantenere, non stravolgere.</p></details>
-      <details><summary>Secca</summary><p>Tira dopo la detersione e può desquamarsi. Ama detergenti delicati, ceramidi e creme più ricche.</p></details>
-      <details><summary>Grassa</summary><p>Lucida su tutto il viso, pori visibili e imperfezioni frequenti. Meglio texture leggere e attivi sebo-regolatori graduali.</p></details>
-      <details><summary>Mista</summary><p>Zona T più lucida e guance normali o secche. Spesso funziona una routine leggera con più idratazione solo dove serve.</p></details>
-      <details><summary>Sensibile</summary><p>Rossori, pizzicore e reazioni facili. Può combinarsi con gli altri tipi: attivi forti introdotti piano, uno alla volta.</p></details>
-      <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p>
     </div>
     <div class="card flat">
       <h2>Backup</h2>
@@ -269,7 +245,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Il backup è un file che resta a te: Lumia non lo invia da nessuna parte. Le foto del diario non sono incluse.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.30</footer>
+  <footer class="app-version">Version 11.31</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -315,7 +291,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.30';
+const APP_VERSION='11.31';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -3160,9 +3136,15 @@ function saveDiaryFromForm(suffix){
 
 function renderProfile(){
   const type=skinType();
-  $('profileHero').innerHTML=`<div class="hero"><div class="eyebrow">Profilo personale</div>
-    <h2>${type?'Pelle '+esc(type.toLowerCase())+',<br>routine su misura.':'Conosci la tua pelle,<br>sbaglia meno acquisti.'}</h2>
-    <p>${type?'Lumia usa questo profilo per segnalare texture e attivi più adatti a te.':'Rispondi alle domande: bastano trenta secondi e i consigli diventano più utili.'}</p></div>`;
+  const SKIN_TRAITS={
+    'Normale':'Equilibrata: né lucida né secca, pori poco visibili, raramente tira o si arrossa. L’obiettivo è mantenere questo equilibrio senza stravolgerla.',
+    'Secca':'Produce poco sebo: tira dopo la detersione, può desquamarsi e risultare ruvida o spenta. Ama detergenti delicati, ceramidi e creme più ricche.',
+    'Grassa':'Produce più sebo: lucida su tutto il viso, pori visibili e imperfezioni frequenti. Preferisce texture leggere e attivi sebo-regolatori introdotti con gradualità.',
+    'Mista':'Zona T (fronte, naso, mento) più lucida e pori più visibili, guance normali o secche. Spesso funziona una routine leggera, con più idratazione solo dove serve.',
+    'Sensibile':'Si arrossa e pizzica facilmente e reagisce a molti prodotti. Può combinarsi con gli altri tipi: attivi forti introdotti piano, uno alla volta.'};
+  $('profileHero').innerHTML=`<div class="hero"><div class="eyebrow">La mia pelle</div>
+    <h2>${type?'Pelle '+esc(type.toLowerCase()):'Fai il test della pelle'}</h2>
+    <p>${type?esc(SKIN_TRAITS[type]||''): 'Rispondi alle domande qui sotto: il risultato del test comparirà qui, con le caratteristiche della tua pelle.'}</p></div>`;
   const testPanel=$('skinTestPanel'),testButton=$('skinTestButton');
   if(testPanel)testPanel.classList.toggle('hidden',!skinTestOpen);
   if(testButton){testButton.textContent=skinTestOpen?'Chiudi il test della pelle':(type?'Rifai il test della pelle':'Fai il test della pelle');if(testButton.setAttribute)testButton.setAttribute('aria-expanded',skinTestOpen?'true':'false')}
@@ -3170,7 +3152,7 @@ function renderProfile(){
   $('skinResult').innerHTML=type?`<div class="notice ok">Il tuo identikit: <b>pelle ${esc(type.toLowerCase())}</b>${pelle.tipoManuale?' (scelta tua)':''}. Da ora Lumia lo considera in ricerca, collezione e routine.</div>`
     :'<p class="muted">Rispondi alle domande, oppure scegli direttamente il tipo di pelle qui sopra.</p>';
   const goals=GOALS;
-  $('preferences').innerHTML=`
+  if($('preferences'))$('preferences').innerHTML=`
     <label>Obiettivi principali</label><div class="chips wrap">${goals.map(g=>`<button class="chip ${(prefs.goals||[]).includes(g)?'active':''}" data-action="goal" data-value="${esc(g)}">${esc(g)}</button>`).join('')}</div>
     <div class="form-grid">
       <div><label>Budget indicativo</label><select id="prefBudget">
@@ -3193,7 +3175,7 @@ function feedStatusHtml(){
 }
 function renderFeedManager(){
   const feedStatusEl=$('feedStatus');if(feedStatusEl)feedStatusEl.innerHTML=feedStatusHtml();
-  $('feedManager').innerHTML=`${feedStatusHtml()}
+  if($('feedManager'))$('feedManager').innerHTML=`${feedStatusHtml()}
     <p class="muted small">Il catalogo gratuito Lumia si aggiorna da solo due volte al giorno da sitemap pubbliche, dati strutturati dei negozi e Open Beauty Facts. I feed prodotto affiliati restano un extra: di solito li fornisce un programma affiliati con un link personale. Lumia sa leggere Google Merchant RSS/XML, XML generico, CSV/TSV e JSON, poi classifica brand e categoria automaticamente.</p>
     <label for="feedUrl">URL del feed autorizzato</label>
     <div class="search-box"><input id="feedUrl" placeholder="https://.../feed.xml"><button class="btn" data-action="feed-url">Collega</button></div>
