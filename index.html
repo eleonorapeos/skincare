@@ -200,12 +200,6 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
         <button class="btn" data-action="add-product-menu" style="flex:1">＋ Aggiungi un prodotto al Beauty case</button>
       </div>
       <div id="collectionList"></div>
-      <div class="divider"></div>
-      <div class="actions">
-        <button class="btn ghost" data-action="export">Esporta backup</button>
-        <button class="btn ghost" data-action="import-trigger">Importa backup</button>
-      </div>
-      <input class="hidden" type="file" id="backupFile" accept=".json">
       <div id="manualForm" class="hidden"></div>
     </div>
     <div id="missingBasics"></div>
@@ -295,7 +289,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.9</footer>
+  <footer class="app-version">Version 11.10</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -342,7 +336,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.9';
+const APP_VERSION='11.10';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
