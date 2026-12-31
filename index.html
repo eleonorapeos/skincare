@@ -247,7 +247,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
     <div class="card"><div class="section-head"><div><h2>Prodotti terminati</h2><p>I prodotti che hai avuto e finito. Dai un voto da 1 a 5 e aggiungi una nota.</p></div></div>
     <div id="catalogoList"></div></div>
   </section>
-  <footer class="app-version">Version 11.37</footer>
+  <footer class="app-version">Version 11.38</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -294,7 +294,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.37';
+const APP_VERSION='11.38';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -354,7 +354,7 @@ function cleanBrand(raw,title=''){
   }
   return brand;
 }
-const CATEGORY_ORDER=['Struccante','Detergente oleoso','Detergente schiumogeno','Detergente leggero','Detergente','Esfoliante','Tonico / Essenza','Siero','Trattamento mirato','Siero contorno occhi','Crema contorno occhi','Contorno occhi','Olio viso','Crema viso giorno','Crema viso notte','Crema idratante','Maschera','Protezione solare','Labbra','Mani','Piedi','Corpo','Shampoo','Balsamo capelli','Maschera capelli','Olio capelli','Capelli','Makeup','Profumo','Cura viso'];
+const CATEGORY_ORDER=['Struccante','Detergente oleoso','Detergente schiumogeno','Detergente leggero','Detergente','Esfoliante','Tonico / Essenza','Siero','Trattamento mirato','Siero contorno occhi','Crema contorno occhi','Contorno occhi','Olio viso','Crema viso giorno','Crema viso notte','Crema idratante','Maschera','Protezione solare','Labbra','Mani','Piedi','Corpo','Crema corpo','Bagnoschiuma','Shampoo','Balsamo capelli','Maschera capelli','Olio capelli','Siero capelli','Crema capelli ricci','Termoprotettore capelli','Capelli','Balsamo labbra','Makeup','Profumo','Cura viso'];
 const CATEGORY_GUIDE={
  'Struccante':{when:'sera',amount:'Una noce di prodotto o un dischetto ben imbevuto',how:'Massaggia su pelle asciutta, poi risciacqua e passa al detergente.',freq:'Ogni sera con trucco o SPF resistente'},
  'Detergente oleoso':{when:'sera',amount:'Una noce',how:'Massaggia su pelle asciutta per sciogliere trucco e SPF, emulsiona con acqua e risciacqua. È il primo passo della doppia detersione serale.',freq:'Ogni sera'},
@@ -385,6 +385,12 @@ const CATEGORY_GUIDE={
  'Capelli':{when:'entrambi',amount:'Secondo lunghezza e tipo',how:'Distribuisci sulle lunghezze evitando di appesantire le radici.',freq:'Secondo etichetta'},
  'Makeup':{when:'mattina',amount:'Poco alla volta',how:'Stratifica gradualmente e sfuma bene i bordi.',freq:'Al bisogno'},
  'Profumo':{when:'entrambi',amount:'1–3 spruzzi',how:'Applica sui punti caldi senza strofinare.',freq:'Al bisogno'},
+ 'Crema corpo':{when:'entrambi',amount:'Secondo la zona',how:'Massaggia sul corpo, meglio dopo la doccia sulla pelle leggermente umida.',freq:'Quotidiana'},
+ 'Bagnoschiuma':{when:'entrambi',amount:'Una noce',how:'Massaggia sul corpo bagnato e risciacqua.',freq:'A ogni doccia'},
+ 'Siero capelli':{when:'sera',amount:'Poche gocce',how:'Distribuisci sulle lunghezze, senza risciacquare.',freq:'Secondo etichetta'},
+ 'Crema capelli ricci':{when:'entrambi',amount:'Secondo lunghezza',how:'Distribuisci sui capelli umidi per definire i ricci.',freq:'A ogni styling'},
+ 'Termoprotettore capelli':{when:'entrambi',amount:'Qualche spruzzo',how:'Spruzza sulle lunghezze prima di phon o piastra.',freq:'Prima del calore'},
+ 'Balsamo labbra':{when:'entrambi',amount:'Un velo sottile',how:'Applica quando senti le labbra secche e prima di dormire.',freq:'Al bisogno'},
  'Cura viso':{when:'entrambi',amount:'Secondo etichetta',how:'Introduci un prodotto alla volta e osserva la pelle per qualche giorno.',freq:'Secondo etichetta'}
 };
 const ACTIVE_MAP=[['acido salicilico','acido salicilico'],['salicylic','acido salicilico'],['acido glicolico','acido glicolico'],['glycolic','acido glicolico'],['acido mandelico','acido mandelico'],['mandelic','acido mandelico'],['acido lattico','acido lattico'],['lactic acid','acido lattico'],['niacinamide','niacinamide'],['acido ialuronico','acido ialuronico'],['hyaluronic','acido ialuronico'],['retinolo','retinolo'],['retinol','retinolo'],['retinal','retinal'],['adapalene','adapalene'],['hydroxypinacolone retinoate','retinoide'],['vitamina c','vitamina C'],['ascorbic acid','vitamina C pura'],['sodium ascorbyl phosphate','derivato vitamina C'],['magnesium ascorbyl phosphate','derivato vitamina C'],['ascorbyl glucoside','derivato vitamina C'],['ethyl ascorbic','derivato vitamina C'],['tetrahexyldecyl ascorbate','derivato vitamina C'],['perossido di benzoile','perossido di benzoile'],['benzoyl peroxide','perossido di benzoile'],['ceramidi','ceramidi'],['ceramide','ceramidi'],['pantenolo','pantenolo'],['panthenol','pantenolo'],['squalano','squalano'],['squalane','squalano'],['acido azelaico','acido azelaico'],['azelaic','acido azelaico'],['copper tripeptide','peptidi di rame'],['ghk cu','peptidi di rame'],['peptidi di rame','peptidi di rame'],['peptidi','peptidi'],['peptide','peptidi'],['ferulic','acido ferulico'],['tocopherol','vitamina E'],['lactobionic','PHA'],['centella','centella'],['madecassoside','madecassoside'],['allantoina','allantoina'],['allantoin','allantoina'],['aloe','aloe'],['avena','avena'],['oat','avena'],['urea','urea'],['bakuchiol','bakuchiol'],['tranexamico','acido tranexamico'],['tranexamic','acido tranexamico'],['gluconolattone','PHA'],['capryloyl','LHA'],['luce liquida','acido salicilico'],['propolis','propoli'],['mucin','mucina di lumaca'],['snail','mucina di lumaca']];
@@ -495,7 +501,7 @@ function normalizeCategory(type,title='',trustTitle=false){
   if(!t||t==='altro')return fromTitle;
   if(t==='siero olio viso'||t==='siero / olio viso')return /olio|oil|midnight recovery/i.test(title)?'Olio viso':'Siero';
   if(t==='crema')return'Crema idratante';
-  if(t==='tonico')return'Tonico / Essenza';
+  if(t==='tonico'||t==='essenza')return'Tonico / Essenza';
   const found=CATEGORY_ORDER.find(c=>norm(c)===t);
   if(found){
     if(['Struccante','Detergente'].includes(found)&&['Detergente oleoso','Detergente schiumogeno','Detergente leggero'].includes(fromTitle))return fromTitle;
@@ -2321,13 +2327,23 @@ function renderCatalogo(){
     <button class="btn" data-action="catalog-readd" data-index="${i}">Riaggiungi al Beauty Case</button></div>
   </article>`}).join(''):'<div class="empty">Qui finiranno i prodotti che termini. Nel Beauty Case tocca “Finito” accanto a un prodotto.</div>';
 }
+
+function macroOf(prod){
+  const t=prod.tipo||'';const txt=norm((prod.marca||'')+' '+(prod.nome||'')+' '+t);
+  if(['Shampoo','Balsamo capelli','Maschera capelli','Olio capelli','Siero capelli','Crema capelli ricci','Termoprotettore capelli','Capelli'].includes(t)||/capelli|hair|shampoo|curl|ricci/.test(txt))return'Hair care';
+  if(['Crema corpo','Bagnoschiuma','Corpo','Mani','Piedi'].includes(t)||/body lotion|body cream|crema corpo|bagnoschiuma|body cleanser|creme de corps/.test(txt))return'Body care';
+  return'Skin care';
+}
 function renderCollection(){
   collectionTab='collection';
   const missingRoot=$('missingBasics');if(missingRoot)missingRoot.innerHTML=routineChecklistHtml();
   const list=[...prodotti].sort((a,b)=>(a.marca+' '+a.nome).localeCompare(b.marca+' '+b.nome,'it'));
-  $('collectionList').innerHTML=list.length?groupedByCategory(list).map(([category,items])=>`
+  $('collectionList').innerHTML=list.length?['Skin care','Hair care','Body care'].map(macro=>{
+    const inMacro=list.filter(prod=>macroOf(prod)===macro);if(!inMacro.length)return'';
+    return `<div class="macro-group"><div class="brand-head" style="margin-top:18px"><h3 style="font-size:20px">${macro}</h3><span>${inMacro.length} ${inMacro.length===1?'prodotto':'prodotti'}</span></div>`+
+    groupedByCategory(inMacro).map(([category,items])=>`
     <div class="brand-group category-group"><div class="brand-head"><h3>${esc(categoryLabel(category))}</h3><span>${items.length} ${items.length===1?'prodotto':'prodotti'}</span></div>
-    ${items.map(p=>productCard(p,'collection')).join('')}</div>`).join('')
+    ${items.map(p=>productCard(p,'collection')).join('')}</div>`).join('')+'</div>'}).join('')
     :`<div class="empty"><span class="symbol">✦</span>Qui non c’è ancora nulla.<br>Tocca “Aggiungi un prodotto al Beauty case” per iniziare.</div>`;
   renderManualForm();
 }
