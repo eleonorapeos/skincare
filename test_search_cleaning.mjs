@@ -876,7 +876,7 @@ assert.match(withInci.attivi.toLowerCase(), /retinolo|retinol/);
 // UI hooks and render simulation.
 for (const hook of ['ingredientRuleSearch', 'ingredientRulesList', 'ingredient-move',
   'ingredient-pause', 'INCI completo (facoltativo)', 'Conflitti ingredienti: le regole',
-  'mito frequente', 'Da separare', 'Ok con accortezze', '11.7']) {
+  'mito frequente', 'Da separare', 'Ok con accortezze', '11.8']) {
   assert.ok(html.includes(hook), 'missing ingredient hook: ' + hook);
 }
 assert.match(api.ingredientRulesHtml(), /ingredientRuleSearch/);
@@ -960,7 +960,7 @@ assert.equal(api.ocrTextForReview('', 'Aqua\nRetinol'), 'Aqua\nRetinol');
 assert.equal(api.ocrTextForReview('Aqua', 'Retinol'), 'Aqua\nRetinol');
 assert.match(api.inciPhotoHtml('scan'), /non viene salvata né inviata/);
 for (const hook of ['scan-open', 'Scansiona barcode', 'scanManualForm', 'scanPhotoFile',
-  'inciPhoto-', 'Inserisci il codice a barre', 'licenza ODbL', '11.7']) {
+  'inciPhoto-', 'Inserisci il codice a barre', 'licenza ODbL', '11.8']) {
   assert.ok(html.includes(hook), 'missing barcode hook: ' + hook);
 }
 console.log('test_barcode_inci: all assertions passed');
@@ -1085,7 +1085,7 @@ assert.equal(partial.state.sources.find(s => s.id === 'catalog').offers.length, 
 assert.ok(api.localSearchSuggestions('siero').quick.some(q => /siero/i.test(q)));
 for (const hook of ['search-cancel', 'search-retry-source', 'search-refresh',
   'search-apply-new', 'fonti su', 'servizio unico', 'Nuovi risultati pronti',
-  'Prima il catalogo sul dispositivo', '11.7']) {
+  'Prima il catalogo sul dispositivo', '11.8']) {
   assert.ok(html.includes(hook), 'missing progressive search hook: ' + hook);
 }
 console.log('test_ricerca_progressiva: all assertions passed');
@@ -1095,8 +1095,8 @@ assert.ok(html.includes('__lumiaBooted'), 'boot fallback flag missing');
 assert.ok(html.includes('bootBanner') && html.includes('Ricarica Lumia'), 'boot reload banner missing');
 assert.ok(html.includes('safeRender'), 'per-section render guard missing');
 assert.ok(html.includes('safeNormalizeList'), 'startup normalization guard missing');
-assert.ok(html.includes('11.7'), 'version 11.7 missing');
-for (const hook of ['routineListMattina','routineListSera','skin-test-toggle','Fai il test della pelle','Version 11.7']) {
+assert.ok(html.includes('11.8'), 'version 11.8 missing');
+for (const hook of ['routineListMattina','routineListSera','skin-test-toggle','Fai il test della pelle','Version 11.8']) {
   assert.ok(html.includes(hook), 'missing home/profile hook: ' + hook);
 }
 assert.ok(!html.includes('id="profileChip"'), 'profile chip should be removed');
@@ -1118,4 +1118,5 @@ assert.equal(checklist.mattina[0].status,'verifica');
 assert.equal(checklist.mattina[2].status,'facoltativo');
 assert.equal(checklist.sera[3].status,'facoltativo');
 assert.ok(html.indexOf('id="collectionList"') < html.indexOf('id="missingBasics"'), 'checklist in fondo al Beauty case');
+for (const hook of ['checklist-step','step-tile','Tocca un disegnino','doppia detersione serale']) assert.ok(html.includes(hook),'missing visual checklist hook '+hook);
 console.log('test_boot_resiliente: all assertions passed');
