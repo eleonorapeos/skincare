@@ -80,7 +80,7 @@ textarea{min-height:82px;resize:vertical}.form-grid{display:grid;grid-template-c
 .chip{flex:none;border:1px solid var(--line);background:#fff;color:#5f4c45;border-radius:999px;padding:9px 13px;min-height:40px;font-size:13.5px;font-weight:750}
 .chip.active{background:var(--plum);border-color:var(--plum);color:#fff}.chip.brand-chip{background:#f7e9df;color:var(--plum);border-color:#ecd8ca}
 .toolbar{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.toolbar select{padding:11px 12px;border-radius:14px;font-size:14px}
-.routine-visual{background:#eef6f3;border-radius:18px;padding:14px;margin:14px 0}.routine-visual h3{text-align:center;letter-spacing:.08em;text-transform:uppercase}.step-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.step-tile{position:relative;border:1px solid transparent;background:rgba(255,255,255,.55);border-radius:14px;padding:22px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#8a8a8a;cursor:pointer;font:inherit}.step-tile .step-icon{width:44px;height:54px;fill:#b9b9b9}.step-tile.hai{color:#276749;background:#e3f2e8}.step-tile.hai .step-icon{fill:#4c9a6c}.step-tile.verifica{color:#8a6d1f;background:#fbf3d9}.step-tile.verifica .step-icon{fill:#d9b84a}.step-tile.facoltativo{border-style:dashed;border-color:#bbb}.step-number{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:18px;height:18px;border:1px solid currentColor;border-radius:50%;font-size:11px;line-height:18px}.step-label{font-size:11px;font-weight:700;text-transform:uppercase;text-align:center;line-height:1.25}.step-state{font-size:11px}.step-detail{display:flex;justify-content:center;padding:10px;color:#8a8a8a}.step-detail .step-icon{width:72px;height:88px;fill:#b9b9b9}.step-detail.hai{color:#276749}.step-detail.hai .step-icon{fill:#4c9a6c}.step-detail.verifica .step-icon{fill:#d9b84a}.brand-group{margin:22px 0}.brand-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px}
+.routine-visual{background:#eef6f3;border-radius:18px;padding:14px;margin:14px 0}.routine-visual h3{text-align:center;letter-spacing:.08em;text-transform:uppercase}.step-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.step-tile{position:relative;border:1px solid transparent;background:rgba(255,255,255,.55);border-radius:14px;padding:22px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#8a8a8a;cursor:pointer;font:inherit}.step-tile .step-icon{width:44px;height:54px;fill:#b9b9b9}.step-tile.hai{color:#276749;background:#e3f2e8}.step-tile.hai .step-icon{fill:#4c9a6c}.step-tile.verifica{color:#8a6d1f;background:#fbf3d9}.step-tile.verifica .step-icon{fill:#d9b84a}.step-tile.facoltativo{border-style:dashed;border-color:#bbb}.step-number{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:18px;height:18px;border:1px solid currentColor;border-radius:50%;font-size:11px;line-height:18px}.step-label{font-size:11px;font-weight:700;text-transform:uppercase;text-align:center;line-height:1.25}.step-state{font-size:11px}.step-detail{display:flex;justify-content:center;padding:10px;color:#8a8a8a}.step-detail .step-icon{width:72px;height:88px;fill:#b9b9b9}.step-detail.hai{color:#276749}.step-detail.hai .step-icon{fill:#4c9a6c}.step-detail.verifica .step-icon{fill:#d9b84a}.simple-product{padding:12px}.simple-product-button{width:100%;display:flex;align-items:center;gap:14px;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}.simple-product-button .product-info{display:flex;flex-direction:column;gap:4px;flex:1}.simple-product-name{font-size:20px;font-weight:700;line-height:1.2}.simple-product-arrow{font-size:28px;opacity:.55}.skin-advice{width:100%;border-collapse:collapse}.skin-advice td{padding:8px 4px;border-bottom:1px solid var(--line)}.skin-advice td:last-child{text-align:right;font-weight:700}.brand-group{margin:22px 0}.brand-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px}
 .brand-head h3{font-family:Georgia,serif;font-size:24px;font-weight:550;margin:0}.brand-head span{color:var(--muted);font-size:13px;text-align:right}
 .product-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:14px;margin:9px 0;box-shadow:var(--shadow-sm)}
 .product-card .thumb.large{width:72px;height:72px;border-radius:20px;font-size:30px}.product-card .btn{padding:10px 12px}
@@ -289,7 +289,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.10</footer>
+  <footer class="app-version">Version 11.11</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -336,7 +336,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.10';
+const APP_VERSION='11.11';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -2245,25 +2245,28 @@ function renderHome(){
   if(evening)evening.innerHTML=routinePeriodHtml('sera');
 }
 function productCard(p,mode='collection'){
+  if(mode==='collection'){
+    return `<article class="product-card simple-product">
+      <button type="button" class="simple-product-button" data-action="product-detail" data-id="${esc(p.id)}" data-mode="collection" aria-label="Apri ${esc(p.marca)} ${esc(p.nome)}">
+        ${thumb(p,true)}
+        <span class="product-info">
+          <span class="meta">${esc(p.marca)} · ${esc(categoryLabel(p.tipo))}${p.ml?' · '+esc(p.ml):''}</span>
+          <span class="simple-product-name">${esc(p.nome)}</span>
+        </span>
+        <span class="simple-product-arrow" aria-hidden="true">›</span>
+      </button>
+    </article>`;
+  }
   const exp=expiryInfo(p),price=parsePrice(p.prezzo);
   return `<article class="product-card">
     <div class="product-top">${thumb(p,true)}<div class="product-info">
       <div class="meta">${esc(p.marca)} · ${esc(p.tipo)}${p.ml?' · '+esc(p.ml):''}</div>
       <h3>${esc(p.nome)}</h3>
-      <div class="tags"><span class="tag">${esc(whenLabel(p))}</span>
-      ${mode==='collection'&&inRoutine(p.id,'mattina')?'<span class="tag sage">In routine mattina</span>':''}
-      ${mode==='collection'&&inRoutine(p.id,'sera')?'<span class="tag sage">In routine sera</span>':''}
-      ${exp?`<span class="tag ${exp.days<0?'gold':'grey'}">${esc(exp.label)}</span>`:''}${p.finito?'<span class="tag gold">Finito · da ricomprare</span>':''}</div>
-      ${p.attivi?`<p class="small muted" style="margin:4px 0">Attivi: ${esc(p.attivi)}</p>`:''}
-      ${suitability(p)?`<p class="small" style="margin:4px 0">${esc(suitability(p))}</p>`:''}
+      ${exp?`<div class="tags"><span class="tag ${exp.days<0?'gold':'grey'}">${esc(exp.label)}</span></div>`:''}
     </div></div>
-    ${mode==='collection'?estimateHtml(p,true):''}
-    <div class="price-row"><div class="price">${price?money(price):'—'} ${p.negozio?`<small>${esc(p.negozio)}</small>`:''}</div>
-    ${p.fonte?`<a href="${esc(p.fonte)}" target="_blank" rel="noopener">Apri scheda</a>`:''}</div>
+    <div class="price-row"><div class="price">${price?money(price):'—'} ${p.negozio?`<small>${esc(p.negozio)}</small>`:''}</div></div>
     <div class="actions">
-      ${mode==='collection'?`<button class="btn ${inRoutine(p.id,'mattina')?'soft':'secondary'}" data-action="toggle-routine" data-id="${esc(p.id)}" data-when="mattina">${inRoutine(p.id,'mattina')?'✓ Mattina':'＋ Mattina'}</button>
-      <button class="btn ${inRoutine(p.id,'sera')?'soft':'secondary'}" data-action="toggle-routine" data-id="${esc(p.id)}" data-when="sera">${inRoutine(p.id,'sera')?'✓ Sera':'＋ Sera'}</button>`
-      :`<button class="btn" data-action="wish-to-collection" data-id="${esc(p.id)}">L’ho comprato</button>`}
+      <button class="btn" data-action="wish-to-collection" data-id="${esc(p.id)}">L’ho comprato</button>
       <button class="btn ghost" data-action="product-detail" data-id="${esc(p.id)}" data-mode="${mode}">Dettagli</button>
       <button class="btn ghost" data-action="edit-product" data-id="${esc(p.id)}" data-mode="${mode}">Modifica</button>
       <button class="btn danger" data-action="delete-product" data-id="${esc(p.id)}" data-mode="${mode}">Elimina</button>
@@ -3175,22 +3178,58 @@ function confirmModal(title,text,ok='Conferma'){
     <p class="muted">${esc(text)}</p><div class="actions"><button class="btn secondary" data-action="confirm-cancel">Annulla</button>
     <button class="btn" data-action="confirm-ok">${esc(ok)}</button></div>`)});
 }
+function pricesBySize(p){
+  const offers=normalizeStoredOffers(p.offerte||[]);
+  const groups=new Map();
+  for(const o of offers){
+    const size=o.mlValue?`${o.mlValue} ${o.mlUnit||'ml'}`:(p.ml||'Taglia non indicata');
+    const total=o.totale??o.prezzo;
+    const current=groups.get(size);
+    if(!current||total<current.total)groups.set(size,{size,total,shop:o.sito,url:o.url});
+  }
+  if(!groups.size&&parsePrice(p.prezzo))groups.set(p.ml||'Taglia non indicata',{size:p.ml||'Taglia non indicata',total:parsePrice(p.prezzo),shop:p.negozio||'',url:p.fonte||''});
+  return [...groups.values()].sort((a,b)=>a.total-b.total).slice(0,3);
+}
+function skinTypeAdvice(p){
+  const t=norm([p.nome,p.marca,p.tipo,p.attivi,p.ingredienti].filter(Boolean).join(' '));
+  const strong=/(retinolo|retinal|adapalene|acido glicolico|acido salicilico|scrub|peeling|esfoliante|luce liquida|perossido)/.test(t);
+  const rich=/(burro di karite|olio|oil|balm|balsamo|ricca|nutriente|cloud cream|ceramidi)/.test(t);
+  const light=/(gel|oil free|senza olio|leggera|matte|opacizzante|niacinamide|salicilico|effaclar)/.test(t);
+  const calm=/(centella|ceramidi|pantenolo|aloe|avena|allantoina|madecassoside)/.test(t);
+  const advice=(label,reason)=>({label,reason});
+  return [
+    ['Normale',advice('Consigliata','In genere ben tollerata')],
+    ['Secca',light&&!rich?advice('Con cautela','Potrebbe non idratare abbastanza'):advice('Consigliata',rich||calm?'Formula nutriente o calmante':'Uso normale')],
+    ['Grassa',rich&&!light?advice('Con cautela','Formula ricca: potrebbe lucidare'):advice('Consigliata',light?'Texture leggera o opacizzante':'Uso normale')],
+    ['Mista',rich&&!light?advice('Con cautela','Meglio sulle guance che sulla zona T'):advice('Consigliata',light?'Texture leggera':'Uso normale')],
+    ['Sensibile',strong?advice('Con cautela','Attivo forte: introducilo piano e non ogni sera'):calm?advice('Consigliata','Ingredienti calmanti'):advice('Con cautela','Provalo prima su una piccola zona')]
+  ];
+}
 function detailModal(p,extra=''){
-  const guide=CATEGORY_GUIDE[p.tipo]||CATEGORY_GUIDE['Cura viso'],price=parsePrice(p.prezzo),exp=expiryInfo(p);
-  openModal(`<div class="modal-head"><div><div class="meta">${esc(p.marca)} · ${esc(p.tipo)}${p.ml?' · '+esc(p.ml):''}</div><h2>${esc(p.nome)}</h2></div>
+  const inBeauty=prodotti.some(x=>String(x.id)===String(p.id));
+  const prices=pricesBySize(p);
+  const ingredients=p.ingredienti||p.attivi||'';
+  openModal(`<div class="modal-head"><div><div class="meta">${esc(p.marca)} · ${esc(categoryLabel(p.tipo))}${p.ml?' · '+esc(p.ml):''}</div><h2>${esc(p.nome)}</h2></div>
     <button class="close" data-action="modal-close">×</button></div>
     <div class="product-top">${thumb(p,true)}<div class="product-info">
-      <div class="price">${price?money(price):'Prezzo da verificare'}</div>
-      <div class="tags"><span class="tag">${esc(whenLabel(p))}</span><span class="tag sage">${esc(guide.freq)}</span>${exp?`<span class="tag gold">${esc(exp.label)}</span>`:''}</div>
-      ${p.ean?`<p class="tiny">Codice a barre: ${esc(p.ean)}</p>`:''}${p.attivi?`<p><b>Attivi:</b> ${esc(p.attivi)}</p>`:''}
-      ${suitability(p)?`<div class="notice info">${esc(suitability(p))}</div>`:''}
+      <p class="muted">${esc(p.marca)}<br>${esc(categoryLabel(p.tipo))}${p.ml?'<br>Taglia: '+esc(p.ml):''}</p>
     </div></div>
-    <div class="divider"></div><h3>Come usarlo</h3>
-    <p><b>Quantità:</b> ${esc(guide.amount)}.</p><p class="muted">${esc(guide.how)}</p>
-    <p class="tiny">Posizione in routine: ${esc(routinePositionLabel(p.tipo))}</p>
-    ${p.note?`<p class="muted">${esc(p.note)}</p>`:''}
-    ${productCompatibilityHtml(p)}${prodotti.some(x=>String(x.id)===String(p.id))?estimateHtml(p):''}${extra}
-    ${p.fonte?`<div class="actions"><a class="btn secondary" style="text-align:center" href="${esc(p.fonte)}" target="_blank" rel="noopener">Apri la scheda ${p.negozio?'su '+esc(p.negozio):''}</a></div>`:''}`);
+    <div class="divider"></div><h3>Ingredienti</h3>
+    ${ingredients?`<p>${esc(ingredients)}</p>`:'<p class="muted">Ingredienti non ancora disponibili per questo prodotto. Puoi aggiungerli da Modifica, incollando l’INCI dell’etichetta.</p>'}
+    <div class="divider"></div><h3>Prezzi per taglia</h3>
+    ${prices.length?prices.map(x=>`<div class="offer"><span><b>${esc(x.size)}</b>${x.shop?' · '+esc(x.shop):''}</span><span><b>${money(x.total)}</b>${x.url?' · <a href="'+esc(x.url)+'" target="_blank" rel="noopener">Apri</a>':''}</span></div>`).join('')
+      :'<p class="muted">Prezzo non ancora noto.</p>'}
+    <p class="tiny">Massimo tre taglie, con il miglior prezzo noto per ciascuna. Ricontrolla sempre nel negozio.</p>
+    <div class="divider"></div><h3>Consigliata per tipo di pelle?</h3>
+    <table class="skin-advice">${skinTypeAdvice(p).map(([type,a])=>`<tr><td><b>${type}</b><br><small>${esc(a.reason)}</small></td><td>${a.label==='Consigliata'?'✓ ':a.label==='Con cautela'?'⚠ ':'✕ '}${a.label}</td></tr>`).join('')}</table>
+    <p class="tiny">Valutazione orientativa in base a categoria, ingredienti e texture dichiarati: segui sempre l’etichetta e la risposta della tua pelle.</p>
+    ${extra}
+    ${inBeauty?`<div class="actions">
+      <button class="btn ${inRoutine(p.id,'mattina')?'soft':'secondary'}" data-action="toggle-routine" data-id="${esc(p.id)}" data-when="mattina">${inRoutine(p.id,'mattina')?'✓ Routine mattina':'＋ Routine mattina'}</button>
+      <button class="btn ${inRoutine(p.id,'sera')?'soft':'secondary'}" data-action="toggle-routine" data-id="${esc(p.id)}" data-when="sera">${inRoutine(p.id,'sera')?'✓ Routine sera':'＋ Routine sera'}</button>
+      <button class="btn ghost" data-action="edit-product" data-id="${esc(p.id)}" data-mode="collection">Modifica</button>
+      <button class="btn danger" data-action="delete-product" data-id="${esc(p.id)}" data-mode="collection">Elimina</button>
+    </div>`:''}`);
 }
 function editModal(p,mode){
   openModal(`<div class="modal-head"><h2>Modifica prodotto</h2><button class="close" data-action="modal-close">×</button></div>

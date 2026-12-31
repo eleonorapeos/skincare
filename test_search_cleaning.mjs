@@ -63,7 +63,7 @@ vm.runInContext(`'use strict';${script}
   clearMinimalState, setTripState, clearTripState, togglePackedState, welcomeBackTrip,
   minimalSelection, effectiveDueProducts, entrySuppressedOn, effectiveEntryDueOn,
   suggestTripProductIds, productContainerMl, tripPackingList, lightModeHtml, renderLightMode,
-  groupedByCategory, categoryLabel, routineChecklist, normalizeShopping, recordPriceObservations, bestShoppingOffer, estimateProductFinish,
+  groupedByCategory, categoryLabel, routineChecklist, pricesBySize, skinTypeAdvice, normalizeShopping, recordPriceObservations, bestShoppingOffer, estimateProductFinish,
   finishingAlerts, buildShoppingList, setRemainingState, addFinishingToShoppingState,
   markBoughtState, updateShoppingItem, shoppingKey, renderCollection,
   INGREDIENT_GROUPS, INGREDIENT_RULES, ingredientProfile, ingredientRulesBetween,
@@ -875,7 +875,7 @@ assert.match(withInci.attivi.toLowerCase(), /retinolo|retinol/);
 // UI hooks and render simulation.
 for (const hook of ['ingredientRuleSearch', 'ingredientRulesList', 'ingredient-move',
   'ingredient-pause', 'INCI completo (facoltativo)', 'Conflitti ingredienti: le regole',
-  'mito frequente', 'Da separare', 'Ok con accortezze', '11.10']) {
+  'mito frequente', 'Da separare', 'Ok con accortezze', '11.11']) {
   assert.ok(html.includes(hook), 'missing ingredient hook: ' + hook);
 }
 assert.match(api.ingredientRulesHtml(), /ingredientRuleSearch/);
@@ -959,7 +959,7 @@ assert.equal(api.ocrTextForReview('', 'Aqua\nRetinol'), 'Aqua\nRetinol');
 assert.equal(api.ocrTextForReview('Aqua', 'Retinol'), 'Aqua\nRetinol');
 assert.match(api.inciPhotoHtml('scan'), /non viene salvata né inviata/);
 for (const hook of ['scan-open', 'Scansiona barcode', 'scanManualForm', 'scanPhotoFile',
-  'inciPhoto-', 'Inserisci il codice a barre', 'licenza ODbL', '11.10']) {
+  'inciPhoto-', 'Inserisci il codice a barre', 'licenza ODbL', '11.11']) {
   assert.ok(html.includes(hook), 'missing barcode hook: ' + hook);
 }
 console.log('test_barcode_inci: all assertions passed');
@@ -1084,7 +1084,7 @@ assert.equal(partial.state.sources.find(s => s.id === 'catalog').offers.length, 
 assert.ok(api.localSearchSuggestions('siero').quick.some(q => /siero/i.test(q)));
 for (const hook of ['search-cancel', 'search-retry-source', 'search-refresh',
   'search-apply-new', 'fonti su', 'servizio unico', 'Nuovi risultati pronti',
-  'Prima il catalogo sul dispositivo', '11.10']) {
+  'Prima il catalogo sul dispositivo', '11.11']) {
   assert.ok(html.includes(hook), 'missing progressive search hook: ' + hook);
 }
 console.log('test_ricerca_progressiva: all assertions passed');
@@ -1094,8 +1094,8 @@ assert.ok(html.includes('__lumiaBooted'), 'boot fallback flag missing');
 assert.ok(html.includes('bootBanner') && html.includes('Ricarica Lumia'), 'boot reload banner missing');
 assert.ok(html.includes('safeRender'), 'per-section render guard missing');
 assert.ok(html.includes('safeNormalizeList'), 'startup normalization guard missing');
-assert.ok(html.includes('11.10'), 'version 11.10 missing');
-for (const hook of ['routineListMattina','routineListSera','skin-test-toggle','Fai il test della pelle','Version 11.10']) {
+assert.ok(html.includes('11.11'), 'version 11.11 missing');
+for (const hook of ['routineListMattina','routineListSera','skin-test-toggle','Fai il test della pelle','Version 11.11']) {
   assert.ok(html.includes(hook), 'missing home/profile hook: ' + hook);
 }
 assert.ok(!html.includes('id="profileChip"'), 'profile chip should be removed');
@@ -1120,4 +1120,7 @@ assert.ok(html.indexOf('id="collectionList"') < html.indexOf('id="missingBasics"
 for (const hook of ['checklist-step','step-tile','Tocca un disegnino','doppia detersione serale']) assert.ok(html.includes(hook),'missing visual checklist hook '+hook);
 for (const hook of ['Aggiungi un prodotto al Beauty case','Aggiungi manualmente','Aggiungi tramite codice a barre']) assert.ok(html.includes(hook),'missing add menu hook '+hook);
 assert.ok(!html.includes('id="tabWishlist"'), 'niente tab Da comprare nel Beauty case');
+assert.ok(api.pricesBySize({ml:'100 ml',prezzo:17.25,negozio:'Veralab'}).length===1);
+assert.equal(api.skinTypeAdvice({nome:'Luce Liquida',tipo:'Esfoliante',attivi:'acido salicilico'}).find(([x])=>x==='Sensibile')[1].label,'Con cautela');
+for (const hook of ['simple-product','Prezzi per taglia','Consigliata per tipo di pelle']) assert.ok(html.includes(hook),'missing simple product hook '+hook);
 console.log('test_boot_resiliente: all assertions passed');
