@@ -207,7 +207,6 @@ assert.match(html, /data-action="manage-sources"/);
 assert.match(html, /id="advancedFeeds"/);
 assert.match(html, /data-action="picker-manual"/);
 assert.match(html, /Aggiungi un prodotto che ho già/);
-assert.ok((html.match(/data-action="manual-toggle"/g) || []).length >= 2);
 assert.match(html, /form-grid date-pao/);
 assert.match(html, /data-action="search-reset-filters"/);
 
@@ -876,7 +875,7 @@ assert.match(withInci.attivi.toLowerCase(), /retinolo|retinol/);
 // UI hooks and render simulation.
 for (const hook of ['ingredientRuleSearch', 'ingredientRulesList', 'ingredient-move',
   'ingredient-pause', 'INCI completo (facoltativo)', 'Conflitti ingredienti: le regole',
-  'mito frequente', 'Da separare', 'Ok con accortezze', '11.8']) {
+  'mito frequente', 'Da separare', 'Ok con accortezze', '11.9']) {
   assert.ok(html.includes(hook), 'missing ingredient hook: ' + hook);
 }
 assert.match(api.ingredientRulesHtml(), /ingredientRuleSearch/);
@@ -960,7 +959,7 @@ assert.equal(api.ocrTextForReview('', 'Aqua\nRetinol'), 'Aqua\nRetinol');
 assert.equal(api.ocrTextForReview('Aqua', 'Retinol'), 'Aqua\nRetinol');
 assert.match(api.inciPhotoHtml('scan'), /non viene salvata né inviata/);
 for (const hook of ['scan-open', 'Scansiona barcode', 'scanManualForm', 'scanPhotoFile',
-  'inciPhoto-', 'Inserisci il codice a barre', 'licenza ODbL', '11.8']) {
+  'inciPhoto-', 'Inserisci il codice a barre', 'licenza ODbL', '11.9']) {
   assert.ok(html.includes(hook), 'missing barcode hook: ' + hook);
 }
 console.log('test_barcode_inci: all assertions passed');
@@ -1085,7 +1084,7 @@ assert.equal(partial.state.sources.find(s => s.id === 'catalog').offers.length, 
 assert.ok(api.localSearchSuggestions('siero').quick.some(q => /siero/i.test(q)));
 for (const hook of ['search-cancel', 'search-retry-source', 'search-refresh',
   'search-apply-new', 'fonti su', 'servizio unico', 'Nuovi risultati pronti',
-  'Prima il catalogo sul dispositivo', '11.8']) {
+  'Prima il catalogo sul dispositivo', '11.9']) {
   assert.ok(html.includes(hook), 'missing progressive search hook: ' + hook);
 }
 console.log('test_ricerca_progressiva: all assertions passed');
@@ -1095,15 +1094,15 @@ assert.ok(html.includes('__lumiaBooted'), 'boot fallback flag missing');
 assert.ok(html.includes('bootBanner') && html.includes('Ricarica Lumia'), 'boot reload banner missing');
 assert.ok(html.includes('safeRender'), 'per-section render guard missing');
 assert.ok(html.includes('safeNormalizeList'), 'startup normalization guard missing');
-assert.ok(html.includes('11.8'), 'version 11.8 missing');
-for (const hook of ['routineListMattina','routineListSera','skin-test-toggle','Fai il test della pelle','Version 11.8']) {
+assert.ok(html.includes('11.9'), 'version 11.9 missing');
+for (const hook of ['routineListMattina','routineListSera','skin-test-toggle','Fai il test della pelle','Version 11.9']) {
   assert.ok(html.includes(hook), 'missing home/profile hook: ' + hook);
 }
 assert.ok(!html.includes('id="profileChip"'), 'profile chip should be removed');
 assert.ok(!html.includes('Ricerca web'), 'web search label should be removed');
 const navHtml=html.slice(html.indexOf('<nav'));assert.ok(navHtml.indexOf('data-screen="prodotti"') < navHtml.indexOf('data-screen="scopri"'), 'Beauty case nav order missing');
 assert.ok(html.includes('>Beauty case</button>'), 'Beauty case nav label missing');
-for (const hook of ['Cerca sul web','Inserisci codice a barre','Aggiungi a mano','codice esatto','Salva nel Beauty case']) {
+for (const hook of ['Aggiungi un prodotto al Beauty case','Aggiungi tramite codice a barre','Aggiungi manualmente','codice esatto','Salva nel Beauty case']) {
   assert.ok(html.includes(hook), 'missing Beauty case add hook: ' + hook);
 }
 assert.equal(api.classifyProduct('Olio per capelli argan'), 'Olio capelli');
@@ -1119,4 +1118,6 @@ assert.equal(checklist.mattina[2].status,'facoltativo');
 assert.equal(checklist.sera[3].status,'facoltativo');
 assert.ok(html.indexOf('id="collectionList"') < html.indexOf('id="missingBasics"'), 'checklist in fondo al Beauty case');
 for (const hook of ['checklist-step','step-tile','Tocca un disegnino','doppia detersione serale']) assert.ok(html.includes(hook),'missing visual checklist hook '+hook);
+for (const hook of ['Aggiungi un prodotto al Beauty case','Aggiungi manualmente','Aggiungi tramite codice a barre']) assert.ok(html.includes(hook),'missing add menu hook '+hook);
+assert.ok(!html.includes('id="tabWishlist"'), 'niente tab Da comprare nel Beauty case');
 console.log('test_boot_resiliente: all assertions passed');
