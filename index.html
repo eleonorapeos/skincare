@@ -219,7 +219,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
   </section>
 
   <section class="screen" id="screen-calendario" aria-label="Calendario attivi">
-    <div class="section-head"><div><h2>Calendario</h2><p>La tua routine della settimana, da lunedì a domenica. Trascina un prodotto su un giorno oppure tocca + e scegli i giorni.</p></div></div>
+    <div class="section-head"><div><h2>Calendario</h2><p>La tua routine della settimana, da lunedì a domenica. Trascina un prodotto su un giorno oppure tocca + e scegli i giorni. Mattina o sera lo decidi in Oggi.</p></div></div>
     <div id="calendarList"></div>
   </section>
 
@@ -268,7 +268,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Il backup è un file che resta a te: Lumia non lo invia da nessuna parte. Le foto del diario non sono incluse.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.24</footer>
+  <footer class="app-version">Version 11.25</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -314,7 +314,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.24';
+const APP_VERSION='11.25';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -2925,6 +2925,7 @@ function productDays(id,when){
   const days=routineMeta[when]?.[id]?.days;
   return Array.isArray(days)?days:[0,1,2,3,4,5,6];
 }
+function calendarDays(id){return [...new Set([...productDays(id,'mattina'),...productDays(id,'sera')])].sort()}
 function setProductDays(id,when,days){
   const clean=[...new Set(days.map(Number).filter(d=>d>=0&&d<=6))].sort();
   routineSel[when]=routineSel[when].filter(x=>String(x)!==String(id));
@@ -2933,43 +2934,69 @@ function setProductDays(id,when,days){
     routineMeta[when][id]={...(routineMeta[when][id]||{}),paused:false};
     if(clean.length===7)delete routineMeta[when][id].days;else routineMeta[when][id].days=clean;
   }else if(routineMeta[when][id])delete routineMeta[when][id].days;
+}
+function setCalendarDays(id,days){
+  const p=prodotti.find(x=>String(x.id)===String(id));
+  const periods=['mattina','sera'].filter(w=>routineSel[w].map(String).includes(String(id)));
+  if(!periods.length&&p){const w=recommendedWhen(p);periods.push(w==='mattina'?'mattina':'sera')}
+  periods.forEach(w=>setProductDays(id,w,days));
   saveAll();renderAll();
 }
 function openAssignProduct(id){
   const p=prodotti.find(x=>String(x.id)===String(id));if(!p)return;
   const dayNames=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
-  const period=(when,label)=>`<h3 style="margin:16px 0 4px">${label}</h3>
-    <div class="assign-days">${dayNames.map((d,i)=>`<label><input type="checkbox" name="${when}" value="${i}" ${productDays(id,when).includes(i)?'checked':''}>${d}</label>`).join('')}</div>`;
   openModal(`<div class="modal-head"><div><div class="meta">${esc(p.marca)} · ${esc(p.tipo)}</div><h2>${esc(p.nome)}</h2></div>
     <button class="close" data-action="modal-close">×</button></div>
-    <p class="muted">Scegli in quali giorni usarlo. Lascia vuoto un periodo per non usarlo in quel momento della giornata.</p>
-    <form id="assignForm" data-id="${esc(id)}">${period('mattina','☀ Mattina')}${period('sera','☾ Sera')}
+    <p class="muted">Scegli in quali giorni della settimana usarlo. Mattina o sera lo decidi nella routine di Oggi.</p>
+    <form id="assignForm" data-id="${esc(id)}">
+    <div class="assign-days">${dayNames.map((d,i)=>`<label><input type="checkbox" name="giorni" value="${i}" ${calendarDays(id).includes(i)?'checked':''}>${d}</label>`).join('')}</div>
     <div class="actions"><button class="btn" type="submit">Salva nel calendario</button></div></form>`);
 }
 function renderCalendar(){
   const week=weekDates();const today=dayIndexMon();
   const dayNames=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
-  const chip=(p,when,day)=>`<span class="week-chip">${esc(p.nome)}<button data-action="calendar-remove" data-id="${esc(p.id)}" data-when="${when}" data-day="${day}" aria-label="Togli ${esc(p.nome)}">×</button></span>`;
-  const cell=(when,day)=>`<div class="week-period">${when==='mattina'?'☀ Mattina':'☾ Sera'}</div>
-    <div class="week-cell" data-drop-when="${when}" data-drop-day="${day}">${prodotti.filter(p=>productDays(p.id,when).includes(day)).map(p=>chip(p,when,day)).join('')||'<span class="tiny">—</span>'}</div>`;
+  const chip=(p,day)=>`<span class="week-chip">${esc(p.nome)}<button data-action="calendar-remove" data-id="${esc(p.id)}" data-day="${day}" aria-label="Togli ${esc(p.nome)}">×</button></span>`;
   $('calendarList').innerHTML=`
     <div class="week-scroll"><div class="week-grid">${week.map((date,day)=>`
       <div class="week-day ${day===today?'today':''}"><h3>${dayNames[day]}${day===today?' · oggi':''}</h3>
-      <div class="date">${date.getDate()}/${date.getMonth()+1}</div>${cell('mattina',day)}${cell('sera',day)}</div>`).join('')}</div></div>
-    <div class="section-head" style="margin-top:18px"><div><h2>I tuoi prodotti</h2><p>Trascinali su un giorno, oppure tocca + per scegliere mattina, sera e giorni.</p></div></div>
-    ${prodotti.length?prodotti.map(p=>`<div class="plan-product" draggable="true" data-drag-id="${esc(p.id)}">${thumb(p)}
+      <div class="date">${date.getDate()}/${date.getMonth()+1}</div>
+      <div class="week-cell" data-drop-day="${day}">${prodotti.filter(p=>calendarDays(p.id).includes(day)).map(p=>chip(p,day)).join('')||'<span class="tiny">Trascina qui un prodotto</span>'}</div></div>`).join('')}</div></div>
+    <div class="section-head" style="margin-top:18px"><div><h2>I tuoi prodotti</h2><p>Tieni premuto e trascina un prodotto sul giorno, oppure tocca + per scegliere i giorni.</p></div></div>
+    ${prodotti.length?prodotti.map(p=>`<div class="plan-product" data-drag-id="${esc(p.id)}">${thumb(p)}
       <div><div class="meta">${esc(p.marca)} · ${esc(p.tipo)}</div><b>${esc(p.nome)}</b></div>
       <button class="plan-add" data-action="calendar-assign" data-id="${esc(p.id)}" aria-label="Assegna ${esc(p.nome)} ai giorni">+</button></div>`).join('')
       :'<div class="empty">Il Beauty case è vuoto. Aggiungi prima un prodotto, poi lo metti nel calendario.</div>'}`+ingredientRulesHtml();
+  // Touch + mouse drag: long-press style pointer drag with a floating clone.
   document.querySelectorAll('[data-drag-id]').forEach(el=>{
-    el.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',el.dataset.dragId));
-  });
-  document.querySelectorAll('[data-drop-day]').forEach(el=>{
-    el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag-over')});
-    el.addEventListener('dragleave',()=>el.classList.remove('drag-over'));
-    el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drag-over');
-      const id=e.dataTransfer.getData('text/plain');const when=el.dataset.dropWhen;const day=Number(el.dataset.dropDay);
-      if(id)setProductDays(id,when,[...productDays(id,when),day]);});
+    el.style.touchAction='pan-y';
+    el.addEventListener('pointerdown',e=>{
+      if(e.target.closest('button'))return;
+      const startX=e.clientX,startY=e.clientY;let clone=null,dragging=false;
+      const move=ev=>{
+        if(!dragging&&Math.hypot(ev.clientX-startX,ev.clientY-startY)>14){
+          dragging=true;clone=el.cloneNode(true);
+          clone.style.cssText='position:fixed;z-index:90;pointer-events:none;opacity:.92;box-shadow:0 18px 40px rgba(59,36,26,.3);width:'+el.offsetWidth+'px';
+          document.body.appendChild(clone);
+        }
+        if(dragging&&clone){
+          ev.preventDefault();
+          clone.style.left=(ev.clientX-el.offsetWidth/2)+'px';clone.style.top=(ev.clientY-30)+'px';
+          document.querySelectorAll('.week-cell').forEach(c=>c.classList.remove('drag-over'));
+          document.elementFromPoint(ev.clientX,ev.clientY)?.closest?.('.week-cell')?.classList.add('drag-over');
+        }
+      };
+      const up=ev=>{
+        document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);
+        document.querySelectorAll('.week-cell').forEach(c=>c.classList.remove('drag-over'));
+        if(clone)clone.remove();
+        if(dragging){
+          const cell=document.elementFromPoint(ev.clientX,ev.clientY)?.closest?.('.week-cell');
+          if(cell){const id=el.dataset.dragId;setCalendarDays(id,[...calendarDays(id),Number(cell.dataset.dropDay)]);toast('Aggiunto al calendario')}
+        }
+      };
+      document.addEventListener('pointermove',move,{passive:false});
+      document.addEventListener('pointerup',up);
+    });
   });
 }
 
@@ -4128,7 +4155,7 @@ document.addEventListener('click',async event=>{
     }
   }
   else if(action==='calendar-assign')openAssignProduct(el.dataset.id);
-  else if(action==='calendar-remove')setProductDays(el.dataset.id,el.dataset.when,productDays(el.dataset.id,el.dataset.when).filter(d=>d!==Number(el.dataset.day)));
+  else if(action==='calendar-remove')setCalendarDays(el.dataset.id,calendarDays(el.dataset.id).filter(d=>d!==Number(el.dataset.day)));
   else if(action==='skin-test-toggle'){skinTestOpen=!skinTestOpen;renderProfile()}
   else if(action==='moment'){momento=el.dataset.when;renderHome()}
   else if(action==='quick-search'||action==='missing-search'){openWebSearch(el.dataset.query)}
@@ -4615,7 +4642,7 @@ document.addEventListener('submit',event=>{
   }
   else if(event.target.id==='assignForm'){
     const id=event.target.dataset.id;
-    for(const when of['mattina','sera'])setProductDays(id,when,[...event.target.querySelectorAll(`input[name="${when}"]:checked`)].map(x=>Number(x.value)));
+    setCalendarDays(id,[...event.target.querySelectorAll('input[name="giorni"]:checked')].map(x=>Number(x.value)));
     closeModal();toast('Calendario aggiornato');
   }
   else if(event.target.id==='editForm'){
