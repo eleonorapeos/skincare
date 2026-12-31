@@ -249,7 +249,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.14</footer>
+  <footer class="app-version">Version 11.15</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -295,7 +295,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.14';
+const APP_VERSION='11.15';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -3273,6 +3273,40 @@ const SEARCH_CACHE_FRESH_MS=10*60000;
 const SEARCH_CACHE_STALE_MS=6*3600000;
 const SEARCH_SOURCE_TIMEOUTS={catalog:9000,curated:5000,live:15000,obf:7000,feed:1000,cache:1000};
 const SEARCH_SYNONYMS={tonico:['toner'],toner:['tonico'],detergente:['cleanser','cleansing','lavant'],cleanser:['detergente'],crema:['cream'],cream:['crema'],siero:['serum','concentrato','booster'],serum:['siero'],maschera:['mask'],mask:['maschera'],olio:['oil'],oil:['olio'],occhi:['eye'],eye:['occhi'],mani:['hand'],hand:['mani'],viso:['face'],face:['viso'],solare:['spf','sunscreen'],spf:['solare'],capelli:['hair'],hair:['capelli'],corpo:['body'],body:['corpo'],labbra:['lip'],lip:['labbra'],ceramidi:['ceramide','ceramides'],ceramide:['ceramidi'],retinolo:['retinol','retinal'],retinol:['retinolo']};
+function editDistance(a,b){
+  if(Math.abs(a.length-b.length)>2)return 3;
+  let prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const cur=[i];
+    for(let j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    prev=cur;}
+  return prev[b.length];
+}
+function tokenMatchScore(queryToken,textToken){
+  if(!queryToken||!textToken)return 0;
+  if(queryToken===textToken)return 1;
+  if(queryToken.length>=4&&(textToken.startsWith(queryToken)||queryToken.startsWith(textToken)))return .9;
+  if(queryToken.length>=5&&textToken.length>=5){
+    const d=editDistance(queryToken,textToken);
+    if(d===1)return .85;
+    if(d===2&&queryToken.length>=9)return .7;
+  }
+  return 0;
+}
+function fuzzyTokenHit(queryToken,textTokens,synonym=''){
+  return Math.max(0,...textTokens.map(t=>Math.max(tokenMatchScore(queryToken,t),synonym?tokenMatchScore(synonym,t):0)));
+}
+function searchQueryVariants(query){
+  const tokens=[...new Set(norm(query).split(' ').filter(w=>w.length>1))];
+  const brand=extractBrand(query,query);
+  const brandTokens=norm(brand).split(' ').filter(Boolean);
+  const generic=new Set(['crema','gel','viso','siero','detergente','maschera','olio','tonico','solare','protezione','spray','latte','balsamo','scrub','peeling','contorno','occhi','corpo','mani','capelli','labbra','ml','g','formato','prodotto']);
+  const distinctive=tokens.filter(w=>!brandTokens.includes(w)&&!generic.has(w)&&!/^\d+$/.test(w));
+  const variants=[query];
+  if(brand&&brand!=='Brand da verificare')variants.push([brand,...tokens.filter(w=>!brandTokens.includes(w))].join(' '));
+  if(distinctive.length)variants.push(distinctive.join(' '));
+  if(brand&&distinctive.length)variants.push(brand+' '+distinctive.join(' '));
+  return [...new Set(variants.map(v=>v.trim()).filter(Boolean))].slice(0,4);
+}
 function searchQueryTokenGroups(query){
   return [...new Set(norm(query).split(' ').filter(w=>w.length>1))]
     .map(token=>[token,...(SEARCH_SYNONYMS[token]||[])]);
@@ -3306,7 +3340,11 @@ function catalogCandidateIndexes(index,rawOffers,query,limit=800){
   const hits=new Map(),groupHits=new Map();
   groups.forEach(group=>{
     const seen=new Set();
-    group.forEach(token=>(index.byToken.get(token)||[]).forEach(i=>seen.add(i)));
+    group.forEach(token=>{
+      (index.byToken.get(token)||[]).forEach(i=>seen.add(i));
+      if(token.length>=4)for(const key of index.byToken.keys())
+        if(tokenMatchScore(token,key)>=.7)(index.byToken.get(key)||[]).forEach(i=>seen.add(i));
+    });
     const weight=generic.has(group[0])?1:3;
     seen.forEach(i=>{hits.set(i,(hits.get(i)||0)+weight);groupHits.set(i,(groupHits.get(i)||0)+1)});
   });
@@ -3332,7 +3370,7 @@ function catalogSearchOffers(rawOffers,query,index=buildCatalogIndex(rawOffers))
 function mergeSearchOffers(existing,incoming,query){
   const brandOnly=norm(query)&&norm(query)===norm(extractBrand(query,query));
   const offers=[...(existing||[]),...(incoming||[])].map(o=>({...o,score:relevance(o,query)}))
-    .filter(o=>o.prezzo&&(o.score>=42||(brandOnly&&norm(o.marca)===norm(extractBrand(query,query)))));
+    .filter(o=>o.prezzo&&(o.score>=32||(brandOnly&&norm(o.marca)===norm(extractBrand(query,query)))));
   return dedupeOffers(offers)
     .sort((a,b)=>b.score-a.score||(offerTotal(a)??9999)-(offerTotal(b)??9999))
     .slice(0,40);
@@ -3526,26 +3564,26 @@ function relevance(offer,query){
   const qTokens=norm(query).split(' ').filter(w=>w.length>1);
   const text=norm(offer.marca+' '+offer.nome+' '+offer.tipo+' '+offer.attivi);
   const synonyms={tonico:'toner',detergente:'cleanser',crema:'cream',siero:'serum',serum:'siero',maschera:'mask',olio:'oil',occhi:'eye',mani:'hand',viso:'face',solare:'spf',night:'notturno',notte:'night',hair:'capelli',capelli:'hair',magic:'magico',foam:'schiuma',mousse:'schiuma',cleanser:'detergente',cream:'crema',oil:'olio',mask:'maschera',toner:'tonico',face:'viso',eye:'occhi',hand:'mani',body:'corpo',corpo:'body',lotion:'lozione',lozione:'lotion'};
-  let hits=0;qTokens.forEach(w=>{if(text.includes(w)||(synonyms[w]&&text.includes(synonyms[w])))hits++});
+  const textTokens=text.split(' ').filter(Boolean);let hits=0;qTokens.forEach(w=>{hits+=fuzzyTokenHit(w,textTokens,synonyms[w]||'')});
   if(!queryBrandCache.has(query))queryBrandCache.set(query,extractBrand(query,query));
   const queryBrand=queryBrandCache.get(query);
   const knownBrand=BRANDS.some(b=>norm(b)===norm(queryBrand));
   if(knownBrand&&(' '+norm(query)+' ').includes(' '+norm(queryBrand)+' ')&&norm(offer.marca)!==norm(queryBrand))return 0;
   const brandTokens=new Set(norm(offer.marca).split(' ').filter(Boolean));
   const distinctive=qTokens.filter(w=>!brandTokens.has(w)&&!['crema','gel','viso','siero','detergente','maschera','olio','tonico','solare','protezione','spray','latte','balsamo','scrub','peeling','contorno','occhi','corpo','mani','capelli','labbra'].includes(w));
-  if(distinctive.length&&!distinctive.some(w=>text.includes(w)||(synonyms[w]&&text.includes(synonyms[w]))))return 0;
+  if(distinctive.length&&!distinctive.some(w=>fuzzyTokenHit(w,textTokens,synonyms[w]||'')>=.7))return 0;
   if(isOffTopic(offer,query))return 0;
   if(/\b(intimo|intima|doccia|bagnoschiuma)\b/.test(norm(offer.titolo||offer.nome))&&
      !/\b(intimo|intima|doccia|bagnoschiuma|corpo)\b/.test(norm(query)))return 0;
   // A named category in the query is a hard filter, so price sorting can
   // never promote a cream, a lip balm or a sweet into "siero" results.
   const wanted=queryCategory(query);
-  if(wanted&&offer.tipo!==wanted)return 0;
+  const categoryMismatch=wanted&&offer.tipo!==wanted;if(categoryMismatch&&distinctive.length<2)return 0;
   if(/integratore|compresse|capsule|pastiglie|benagol|omega 3|vitamina d3|vitamina e\b/.test(text)&&!/integratore/.test(norm(query)))return 0;
   if(norm(query).includes('vitamina c')&&!/vitamina c|ascorbic|ascorbico/.test(text))return 0;
   if(norm(query).includes('siero')&&!/siero|serum|concentrat|ampoule|booster|elixir/.test(text))return 0;
   let score=qTokens.length?hits/qTokens.length*70:0;
-  if(norm(query).startsWith(norm(offer.marca)))score+=18;
+  if(norm(query).includes(norm(offer.marca)))score+=18;if(categoryMismatch)score-=12;
   if(offer.prezzo)score+=6;if(offer.immagine)score+=4;if(offer.ml)score+=4;if(offer.ufficiale)score+=5;
   if(offer.sourceType==='feed')score+=3;
   if(offer.sourceType==='catalog')score+=2;
@@ -3697,9 +3735,14 @@ function jsonp(url,timeout=30000,signal=null){
 }
 async function fetchBackend(query,signal=null){
   if(!window.SKINCARE_SERVER_URL)throw new Error('servizio live non configurato');
-  const data=await jsonp(window.SKINCARE_SERVER_URL+'?q='+encodeURIComponent(query),
-    SEARCH_SOURCE_TIMEOUTS.live,signal);
-  return (data.risultati||[]).map(r=>normalizeOffer(r,query,'live')).filter(Boolean);
+  let offers=[];
+  for(const variant of searchQueryVariants(query)){
+    const data=await jsonp(window.SKINCARE_SERVER_URL+'?q='+encodeURIComponent(variant),
+      SEARCH_SOURCE_TIMEOUTS.live,signal);
+    offers=(data.risultati||[]).map(r=>normalizeOffer(r,query,'live')).filter(Boolean);
+    if(offers.some(o=>relevance(o,query)>=32))break;
+  }
+  return offers;
 }
 async function fetchWithTimeout(url,options={},timeout=9000,externalSignal=null){
   const controller=new AbortController();let timedOut=false;

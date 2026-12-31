@@ -63,7 +63,7 @@ vm.runInContext(`'use strict';${script}
   clearMinimalState, setTripState, clearTripState, togglePackedState, welcomeBackTrip,
   minimalSelection, effectiveDueProducts, entrySuppressedOn, effectiveEntryDueOn,
   suggestTripProductIds, productContainerMl, tripPackingList, lightModeHtml, renderLightMode,
-  groupedByCategory, categoryLabel, routineChecklist, pricesBySize, skinTypeAdvice, normalizeShopping, recordPriceObservations, bestShoppingOffer, estimateProductFinish,
+  groupedByCategory, categoryLabel, routineChecklist, searchQueryVariants, tokenMatchScore, pricesBySize, skinTypeAdvice, normalizeShopping, recordPriceObservations, bestShoppingOffer, estimateProductFinish,
   finishingAlerts, buildShoppingList, setRemainingState, addFinishingToShoppingState,
   markBoughtState, updateShoppingItem, shoppingKey, renderCollection,
   INGREDIENT_GROUPS, INGREDIENT_RULES, ingredientProfile, ingredientRulesBetween,
@@ -873,7 +873,7 @@ assert.match(withInci.attivi.toLowerCase(), /retinolo|retinol/);
 // UI hooks and render simulation.
 for (const hook of ['ingredientRuleSearch', 'ingredientRulesList', 'ingredient-move',
   'ingredient-pause', 'INCI completo (facoltativo)', 'Conflitti ingredienti: le regole',
-  'mito frequente', 'Da separare', 'Ok con accortezze', '11.14']) {
+  'mito frequente', 'Da separare', 'Ok con accortezze', '11.15']) {
   assert.ok(html.includes(hook), 'missing ingredient hook: ' + hook);
 }
 assert.match(api.ingredientRulesHtml(), /ingredientRuleSearch/);
@@ -957,7 +957,7 @@ assert.equal(api.ocrTextForReview('', 'Aqua\nRetinol'), 'Aqua\nRetinol');
 assert.equal(api.ocrTextForReview('Aqua', 'Retinol'), 'Aqua\nRetinol');
 assert.match(api.inciPhotoHtml('scan'), /non viene salvata né inviata/);
 for (const hook of ['scan-open', 'Scansiona barcode', 'scanManualForm', 'scanPhotoFile',
-  'inciPhoto-', 'Inserisci il codice a barre', 'licenza ODbL', '11.14']) {
+  'inciPhoto-', 'Inserisci il codice a barre', 'licenza ODbL', '11.15']) {
   assert.ok(html.includes(hook), 'missing barcode hook: ' + hook);
 }
 console.log('test_barcode_inci: all assertions passed');
@@ -1080,7 +1080,7 @@ assert.match(api.searchSourceStateLabel(partial.state.sources.find(s => s.id ===
 assert.equal(partial.state.sources.find(s => s.id === 'catalog').offers.length, 1);
 // Local suggestions need no network.
 assert.ok(api.localSearchSuggestions('siero').quick.some(q => /siero/i.test(q)));
-for (const hook of ['openWebSearch', 'Cerca sul web', '11.14']) {
+for (const hook of ['openWebSearch', 'Cerca sul web', '11.15']) {
   assert.ok(html.includes(hook), 'missing progressive search hook: ' + hook);
 }
 console.log('test_ricerca_progressiva: all assertions passed');
@@ -1090,8 +1090,8 @@ assert.ok(html.includes('__lumiaBooted'), 'boot fallback flag missing');
 assert.ok(html.includes('bootBanner') && html.includes('Ricarica Lumia'), 'boot reload banner missing');
 assert.ok(html.includes('safeRender'), 'per-section render guard missing');
 assert.ok(html.includes('safeNormalizeList'), 'startup normalization guard missing');
-assert.ok(html.includes('11.14'), 'version 11.14 missing');
-for (const hook of ['routineListMattina','routineListSera','skin-test-toggle','Fai il test della pelle','Version 11.14']) {
+assert.ok(html.includes('11.15'), 'version 11.15 missing');
+for (const hook of ['routineListMattina','routineListSera','skin-test-toggle','Fai il test della pelle','Version 11.15']) {
   assert.ok(html.includes(hook), 'missing home/profile hook: ' + hook);
 }
 assert.ok(!html.includes('id="profileChip"'), 'profile chip should be removed');
@@ -1124,4 +1124,7 @@ assert.ok(!html.includes('id="screen-scopri"'), 'niente sezione Scopri');
 assert.ok(!html.includes('Prova a cercare'), 'niente prova a cercare');
 assert.ok(!html.includes('Fonti prezzi'), 'niente fonti prezzi');
 for (const hook of ['checklist-assign','checklist-reject','Sì, è questo','No, non è questo']) assert.ok(html.includes(hook),'missing checklist confirm hook '+hook);
+assert.ok(api.tokenMatchScore('moistur','moisture')>=.7);
+assert.ok(api.tokenMatchScore('clinque','clinique')>=.7);
+assert.ok(api.searchQueryVariants('Moisture Surge Clinique crema').some(v=>/clinique/i.test(v)));
 console.log('test_boot_resiliente: all assertions passed');
