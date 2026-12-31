@@ -247,7 +247,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
     <div class="card"><div class="section-head"><div><h2>Prodotti terminati</h2><p>I prodotti che hai avuto e finito. Dai un voto da 1 a 5 e aggiungi una nota.</p></div></div>
     <div id="catalogoList"></div></div>
   </section>
-  <footer class="app-version">Version 11.36</footer>
+  <footer class="app-version">Version 11.37</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -294,7 +294,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.36';
+const APP_VERSION='11.37';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -1857,14 +1857,14 @@ function routineChecklist(list=prodotti){
     'Crema idratante viso (giorno)':'Crema idratante','Crema viso notte':'Crema idratante'};
   for(const period of ['mattina','sera'])result[period]=result[period].map(x=>{
     const key=period+':'+x.label;
-    const assigned=items.find(prod=>(prod.checklistSteps||[]).includes(key))||null;
+    const assignedList=items.filter(prod=>(prod.checklistSteps||[]).includes(key));const assigned=assignedList[0]||null;
     const generic=genericFor[x.label];
     const rejected=(typeof checklistRejected==='object'&&checklistRejected&&Array.isArray(checklistRejected[key]))?checklistRejected[key].map(String):[];
     const candidates=generic?items.filter(prod=>prod.tipo===generic&&!rejected.includes(String(prod.id))):[];
     let status=x.status;
     if(assigned)status='hai';
     else if(status==='verifica'&&!candidates.length)status='manca';
-    return {...x,key,period,assigned,candidates,status};
+    return {...x,key,period,assigned,assignedList,candidates:candidates.filter(prod=>!assignedList.includes(prod)),status};
   });
   return result;
 }
@@ -1914,9 +1914,11 @@ function openChecklistStep(period,index){
     <span class="product-info"><span class="meta">${esc(prod.marca)} · ${esc(categoryLabel(prod.tipo))}${prod.ml?' · '+esc(prod.ml):''}</span>
     <span class="simple-product-name">${esc(prod.nome)}</span></span></div>`;
   let actionHtml='';
-  if(x.assigned){
-    actionHtml=`<div class="notice ok">✓ Hai indicato tu questo prodotto per questo passaggio.</div>${productLine(x.assigned)}
-      <div class="actions"><button class="btn ghost" data-action="checklist-unassign" data-period="${period}" data-index="${index}" data-id="${esc(x.assigned.id)}">Non è più questo</button></div>`;
+  if(x.assignedList&&x.assignedList.length){
+    const others=prodotti.filter(prod=>!x.assignedList.includes(prod));
+    actionHtml=`<div class="notice ok">✓ Prodotti confermati per questo passaggio: ${x.assignedList.length}. Puoi confermarne anche altri della stessa categoria.</div>
+      ${x.assignedList.map(prod=>`${productLine(prod)}<div class="actions"><button class="btn ghost" data-action="checklist-unassign" data-period="${period}" data-index="${index}" data-id="${esc(prod.id)}">Togli da questo passaggio</button></div>`).join('')}
+      ${others.length?`<div class="divider"></div><p class="muted">Aggiungi un altro prodotto a questo passaggio:</p>${others.map(prod=>`${productLine(prod)}<div class="actions"><button class="btn secondary" data-action="checklist-assign" data-period="${period}" data-index="${index}" data-id="${esc(prod.id)}">Conferma anche questo</button></div>`).join('')}`:''}`;
   }else if(x.status==='verifica'){
     actionHtml=`<div class="notice info">Nel Beauty case hai un prodotto generico che potrebbe essere questo. Confermi?</div>
       ${x.candidates.map(prod=>`${productLine(prod)}<div class="actions">
@@ -1930,7 +1932,8 @@ function openChecklistStep(period,index){
       </div>`).join(''):'<p class="muted">Il Beauty case è vuoto: aggiungi prima un prodotto.</p>'}
       <div class="divider"></div><div class="actions"><button class="btn" data-action="missing-search" data-query="${esc(x.label)}">Cerca sul web</button></div>`;
   }else{
-    actionHtml='<div class="notice ok">✓ Questo prodotto è confermato nel tuo Beauty case.</div>';
+    actionHtml=`<div class="notice ok">✓ Questo passaggio è coperto. Puoi comunque confermare altri prodotti della stessa categoria:</div>
+      ${prodotti.map(prod=>`${productLine(prod)}<div class="actions"><button class="btn secondary" data-action="checklist-assign" data-period="${period}" data-index="${index}" data-id="${esc(prod.id)}">Conferma anche questo</button></div>`).join('')}`;
   }
   openModal(`<div class="modal-head"><div><div class="meta">${period==='mattina'?'☀ Routine mattina':'☾ Routine sera'} · passaggio ${Number(index)+1}</div><h2>${esc(x.label)}</h2></div>
     <button class="close" data-action="modal-close">×</button></div>
