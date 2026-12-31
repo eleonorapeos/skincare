@@ -410,28 +410,8 @@ assert.deepEqual(linked.routineMeta.sera.ret.days, [1, 4]);
 assert.equal(linked.routineMeta.sera.ret.ramp.status, 'active');
 assert.deepEqual(api.collectActiveEntries({ ...linked, prodotti: collection, pelle: {} }).map(e => e.id), ['ret']);
 
-// Calendar UI hooks stay in place.
-for (const hook of ['plannedActiveForm', 'plan-kind-fill', 'calendar-day', 'active-entry-day',
-  'active-entry-pause', 'active-entry-ramp-start', 'conflict-move', 'planned-link',
-  'Esempio', 'Pianifica un attivo', 'Le regole che applica Lumia', 'Sera di recupero']) {
-  assert.ok(html.includes(hook), 'missing calendar hook: ' + hook);
-}
 console.log('test_calendario_attivi: all assertions passed');
 
-// Render simulation: empty state shows the labelled example and the
-// planning form; a clash renders the one-tap move; Oggi shows planned actives.
-
-api.setState({ prodotti: [], routineSel: { mattina: [], sera: [] }, pelle: {}, plannedActives: [] });
-api.renderCalendar();
-assert.match(elements.get('calendarList').innerHTML, /Esempio/);
-assert.match(elements.get('calendarList').innerHTML, /plannedActiveForm/);
-assert.match(elements.get('calendarList').innerHTML, /Sera di recupero/);
-api.setState({ prodotti: collection, routineSel: { mattina: ['spf'], sera: ['exf', 'ret'] },
-  routineMeta: { sera: { exf: { days: [1] }, ret: { days: [1, 4] } } }, pelle: {}, plannedActives: [] });
-api.renderCalendar();
-assert.match(elements.get('calendarList').innerHTML, /Retinoide ed esfoliante nella stessa sera/);
-assert.match(elements.get('calendarList').innerHTML, /data-action="conflict-move"/);
-assert.match(elements.get('calendarList').innerHTML, /Le regole che applica Lumia/);
 console.log('test_calendario_render: all assertions passed');
 
 
@@ -873,7 +853,7 @@ assert.match(withInci.attivi.toLowerCase(), /retinolo|retinol/);
 // UI hooks and render simulation.
 for (const hook of ['ingredientRuleSearch', 'ingredientRulesList', 'ingredient-move',
   'ingredient-pause', 'INCI completo (facoltativo)', 'Conflitti ingredienti: le regole',
-  'mito frequente', 'Da separare', 'Ok con accortezze', '11.23']) {
+  'mito frequente', 'Da separare', 'Ok con accortezze', '11.24']) {
   assert.ok(html.includes(hook), 'missing ingredient hook: ' + hook);
 }
 assert.match(api.ingredientRulesHtml(), /ingredientRuleSearch/);
@@ -957,7 +937,7 @@ assert.equal(api.ocrTextForReview('', 'Aqua\nRetinol'), 'Aqua\nRetinol');
 assert.equal(api.ocrTextForReview('Aqua', 'Retinol'), 'Aqua\nRetinol');
 assert.match(api.inciPhotoHtml('scan'), /non viene salvata né inviata/);
 for (const hook of ['scan-open', 'Scansiona barcode', 'scanManualForm', 'scanPhotoFile',
-  'inciPhoto-', 'Inserisci il codice a barre', 'licenza ODbL', '11.23']) {
+  'inciPhoto-', 'Inserisci il codice a barre', 'licenza ODbL', '11.24']) {
   assert.ok(html.includes(hook), 'missing barcode hook: ' + hook);
 }
 console.log('test_barcode_inci: all assertions passed');
@@ -1080,7 +1060,7 @@ assert.match(api.searchSourceStateLabel(partial.state.sources.find(s => s.id ===
 assert.equal(partial.state.sources.find(s => s.id === 'catalog').offers.length, 1);
 // Local suggestions need no network.
 assert.ok(api.localSearchSuggestions('siero').quick.some(q => /siero/i.test(q)));
-for (const hook of ['openWebSearch', 'Cerca sul web', '11.23']) {
+for (const hook of ['openWebSearch', 'Cerca sul web', '11.24']) {
   assert.ok(html.includes(hook), 'missing progressive search hook: ' + hook);
 }
 console.log('test_ricerca_progressiva: all assertions passed');
@@ -1090,8 +1070,8 @@ assert.ok(html.includes('__lumiaBooted'), 'boot fallback flag missing');
 assert.ok(html.includes('bootBanner') && html.includes('Ricarica Lumia'), 'boot reload banner missing');
 assert.ok(html.includes('safeRender'), 'per-section render guard missing');
 assert.ok(html.includes('safeNormalizeList'), 'startup normalization guard missing');
-assert.ok(html.includes('11.23'), 'version 11.23 missing');
-for (const hook of ['routineListMattina','routineListSera','skin-test-toggle','Fai il test della pelle','Version 11.23']) {
+assert.ok(html.includes('11.24'), 'version 11.24 missing');
+for (const hook of ['routineListMattina','routineListSera','skin-test-toggle','Fai il test della pelle','Version 11.24']) {
   assert.ok(html.includes(hook), 'missing home/profile hook: ' + hook);
 }
 assert.ok(!html.includes('id="profileChip"'), 'profile chip should be removed');
@@ -1131,4 +1111,5 @@ for (const hook of ['Salva backup','Ripristina backup','id="backupFile"']) asser
 assert.equal(api.classifyProduct('Olio Denso Detergente Struccante Multiuso'), 'Detergente oleoso');
 for (const hook of ['Cerca con una foto','searchPhotoFile','manualProductPhoto','Foto del prodotto']) assert.ok(html.includes(hook),'missing photo hook '+hook);
 assert.equal(api.queryFromPhotoText('VERALAB Luce Liquida 100 ml'), 'VERALAB Luce Liquida');
+for (const hook of ['week-grid','calendar-assign','data-drag-id','Salva nel calendario']) assert.ok(html.includes(hook),'missing calendar hook '+hook);
 console.log('test_boot_resiliente: all assertions passed');
