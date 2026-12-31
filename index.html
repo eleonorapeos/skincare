@@ -192,8 +192,6 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 
   <section class="screen" id="screen-prodotti" aria-label="Beauty case">
     <div id="onboardingReturnProdotti"></div>
-    <div id="missingBasics"></div>
-    <div id="shoppingAlerts"></div>
     <div class="card">
       <div class="section-head">
         <div><h2>Beauty case</h2><p>Tutti i prodotti che possiedi. Aggiungili cercando sul web, inserendo il codice a barre o a mano.</p></div>
@@ -218,6 +216,8 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <input class="hidden" type="file" id="backupFile" accept=".json">
       <div id="manualForm" class="hidden"></div>
     </div>
+    <div id="missingBasics"></div>
+    <div id="shoppingAlerts"></div>
   </section>
 
   <section class="screen" id="screen-scopri" aria-label="Cerca prodotti">
@@ -304,7 +304,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p>
     </div>
   </section>
-  <footer class="app-version">Version 11.4</footer>
+  <footer class="app-version">Version 11.5</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -351,7 +351,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='11.4';
+const APP_VERSION='11.5';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
