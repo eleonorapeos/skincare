@@ -34,7 +34,7 @@ main{width:min(100%,560px);margin:0 auto;padding:calc(18px + var(--safe-top)) cl
 .brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;color:#fff;
   font-family:Georgia,serif;font-size:29px;background:linear-gradient(145deg,var(--plum),var(--rose));box-shadow:var(--shadow-sm)}
 .brand h1{font-family:Georgia,serif;font-size:34px;line-height:.95;letter-spacing:.08em;margin:0;font-weight:500}
-.brand p{margin:4px 0 0;color:var(--muted);font-size:13px}.version{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-top:5px}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:13px}.app-version{text-align:center;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:18px 0 4px}.routine-period{margin-top:22px}.routine-period:first-of-type{margin-top:6px}.routine-period h3{font-size:22px;margin:0 0 4px}.version{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-top:5px}
 .profile-chip{border:1px solid var(--line);background:#fffdf9;min-height:44px;border-radius:999px;padding:9px 12px;color:var(--plum);font-weight:750;font-size:13px;box-shadow:var(--shadow-sm);white-space:nowrap}
 .screen{display:none;animation:fade .22s ease}.screen.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .hero{position:relative;overflow:hidden;border-radius:30px;padding:24px;color:#fff;background:linear-gradient(140deg,#47263a 0%,#6d3854 52%,#c98a7d 125%);box-shadow:var(--shadow);margin-bottom:16px}
@@ -170,31 +170,24 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <div>
         <h1>LUMIA</h1>
         <p>Your smart beauty case</p>
-        <div class="version">Versione 10.9 · Ricerca web</div>
       </div>
     </div>
-    <button class="profile-chip" data-action="nav" data-screen="pelle" id="profileChip">La mia pelle</button>
   </header>
 
   <section class="screen active" id="screen-oggi" aria-label="Routine di oggi">
-    <div id="onboardingRoot"></div>
-    <div id="homeHero"></div>
-    <div id="homeStats"></div>
-    <div id="lightModeRoot"></div>
     <div class="card">
       <div class="section-head">
-        <div><h2>Il tuo rituale</h2><p>Spunta i passaggi mentre li fai. L’ordine è già quello giusto.</p></div>
+        <div><h2>Il tuo rituale di oggi</h2><p>La routine pianificata per questa mattina e questa sera.</p></div>
       </div>
-      <div id="momentSummary"></div>
-      <div id="routineList"></div>
-      <div id="routineWarnings"></div>
-      <div class="actions">
-        <button class="btn" data-action="open-picker">＋ Aggiungi alla routine</button>
-        <button class="btn secondary" data-action="nav" data-screen="scopri">Cerca un prodotto</button>
+      <div class="routine-period">
+        <h3>☀ Mattina</h3>
+        <div id="routineListMattina"></div>
+      </div>
+      <div class="routine-period">
+        <h3>☾ Sera</h3>
+        <div id="routineListSera"></div>
       </div>
     </div>
-    <div id="diaryInvite"></div>
-    <div id="homeInsights"></div>
   </section>
 
   <section class="screen" id="screen-scopri" aria-label="Cerca prodotti">
@@ -280,8 +273,11 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
     <div id="profileHero"></div>
     <div class="card">
       <div class="section-head"><div><h2>La mia pelle</h2><p>Sei risposte per consigli più sensati, senza promesse miracolose.</p></div></div>
-      <div id="skinQuiz"></div>
-      <div id="skinResult"></div>
+      <div class="actions"><button class="btn" data-action="skin-test-toggle" id="skinTestButton" aria-expanded="false">Fai il test della pelle</button></div>
+      <div id="skinTestPanel" class="hidden">
+        <div id="skinQuiz"></div>
+        <div id="skinResult"></div>
+      </div>
     </div>
     <div class="card" id="diarySection">
       <div class="section-head"><div><h2>Diario della pelle</h2><p>Dieci secondi al giorno per capire come reagisce la pelle alla routine. Saltare un giorno non è un problema.</p></div></div>
@@ -308,6 +304,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
       <p class="tiny">Lumia aiuta a organizzare la routine, ma non sostituisce il dermatologo. In caso di irritazione persistente, sospendi gli attivi e chiedi un parere medico.</p>
     </div>
   </section>
+  <footer class="app-version">Version 11.0</footer>
 </main>
 
 <nav aria-label="Navigazione principale">
@@ -318,7 +315,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
   <button data-action="nav" data-screen="pelle"><span aria-hidden="true">○</span>Pelle</button>
 </nav>
 <div id="bootBanner" class="hidden" role="alert" style="position:fixed;z-index:70;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));background:#fff0ee;color:#a33b3b;border:1px solid #f0cbc6;border-radius:18px;padding:14px 16px;line-height:1.45;box-shadow:0 18px 45px rgba(91,48,73,.18)">
-  <b>Lumia non si è avviata del tutto.</b> Tocca Ricarica: i tuoi dati restano sul dispositivo.
+  <b>Lumia non si è avviata del tutto.</b> Tocca Ricarica: i tuoi dati restano sul dispositivo.<div id="bootError" style="font-size:12px;margin-top:6px"></div>
   <button id="bootReload" type="button" style="display:block;margin-top:10px;border:0;border-radius:999px;padding:11px 16px;background:#5b3049;color:#fff;font-weight:800">Ricarica Lumia</button>
 </div>
 <div id="modalRoot"></div>
@@ -331,6 +328,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
   window.__lumiaBooted=false;
   function showBanner(){var b=document.getElementById('bootBanner');if(b)b.className='';}
   window.__lumiaBootFailed=showBanner;
+  window.addEventListener('error',function(e){if(!window.__lumiaBooted){var d=document.getElementById('bootError');if(d&&e&&e.message)d.textContent='Dettaglio tecnico: '+e.message;showBanner();}});
   document.addEventListener('click',function(event){
     if(window.__lumiaBooted)return;
     var t=event.target;
@@ -353,7 +351,7 @@ details.advanced{border-top:0;padding:4px 0}details.advanced>summary{padding:10p
 </script>
 <script>
 'use strict';
-const APP_VERSION='10.9';
+const APP_VERSION='11.0';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -466,6 +464,7 @@ let searchRun=null,searchController=null,searchPendingOffers=null,searchScrolled
 let searchFilters={brand:'Tutti',category:'Tutte',shop:'Tutti',sort:'relevance',budget:'tutti',availableOnly:false};
 let pickerWhen='mattina',pickerQuery='';
 let editingStep=null;
+let skinTestOpen=false;
 let calendarDay=null;
 let confirmResolver=null;
 
@@ -1896,9 +1895,7 @@ function streak(){
   return count;
 }
 
-function renderHeader(){
-  const type=skinType();$('profileChip').textContent=type?'Pelle '+type.toLowerCase():'La mia pelle';
-}
+function renderHeader(){}
 function greeting(){const h=new Date().getHours();return h<12?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera'}
 function quizHtml(){
   return SKIN_QUESTIONS.map(([key,q,opts])=>`<div class="quiz-q"><b>${esc(q)}</b>
@@ -1927,6 +1924,8 @@ function onboardingDraft(){
   return onboarding;
 }
 function renderOnboarding(){
+  for(const id of['onboardingReturnScopri','onboardingReturnProdotti']){const el=$(id);if(el)el.innerHTML=''}
+  return;
   const visibility=onboardingVisibility();
   const root=$('onboardingRoot');if(!root)return;
   for(const id of['onboardingReturnScopri','onboardingReturnProdotti']){
@@ -2083,125 +2082,78 @@ function tripModal(){
       <button class="btn ghost" type="button" data-action="modal-close">Annulla</button></div>
     </form>`);
 }
-function renderHome(){
-  renderLightMode();
-  const invite=$('diaryInvite');if(invite)invite.innerHTML=diaryInviteHtml();
-  const score=routineScore(),type=skinType(),missing=missingBasics();
-  const date=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
-  $('homeHero').innerHTML=`<div class="hero">
-    <div class="eyebrow">${esc(date)}</div>
-    <h2>${greeting()}.<br>La tua pelle, con calma.</h2>
-    <p>${type?'Profilo pelle '+esc(type.toLowerCase())+'. ':''}${missing.length?'Ti manca ancora: '+esc(missing.join(', ').toLowerCase())+'.':'Hai le tre basi della routine.'} Lumia ti aiuta a usare bene ciò che hai, senza comprare a caso.</p>
-    <div class="row" style="justify-content:space-between;margin-top:18px"><b>Routine completa al ${score}%</b><span>${streak()} ${streak()===1?'giorno':'giorni'} di costanza</span></div>
-    <div class="progress"><i style="width:${score}%"></i></div>
-    <p class="score-note">${esc(routineScoreNote())}</p>
-    <div class="hero-actions">
-      <button class="btn secondary" data-action="nav" data-screen="scopri">Cerca un prodotto</button>
-      ${type?'':'<button class="btn soft" data-action="nav" data-screen="pelle">Scopri il tuo tipo di pelle</button>'}
-    </div></div>`;
-  const value=prodotti.reduce((s,p)=>s+(parsePrice(p.prezzo)||0),0);
-  const brands=new Set(prodotti.map(p=>norm(p.marca))).size;
-  $('homeStats').innerHTML=`<div class="stats">
-    <div class="stat"><b>${prodotti.length}</b><span>Prodotti</span></div>
-    <div class="stat"><b>${brands}</b><span>Brand</span></div>
-    <div class="stat"><b>${wishlist.length}</b><span>Da comprare</span></div></div>`;
-  $('momentSummary').innerHTML=`<div class="routine-summary">
-    ${['mattina','sera'].map(w=>{const due=effectiveDueProducts(w);const plannedDue=w==='sera'?collectActiveEntries().filter(e=>e.source==='planned'&&effectiveEntryDueOn(e)):[];
-      const dueIds=[...due.map(p=>String(p.id)),...plannedDue.map(e=>e.id)];
-      const done=(checks[todayKey()]?.[w]||[]).filter(id=>dueIds.includes(String(id))).length,skipped=skippedIds(w).filter(id=>dueIds.includes(String(id))).length;
-      const total=activeRoutineProducts(w).length;
-      return `<button class="moment-card ${momento===w?'active':''}" data-action="moment" data-when="${w}">
-      <b>${w==='mattina'?'☀ Mattina':'☾ Sera'}</b><span>${total||plannedDue.length?passaggiLabel(due.length+plannedDue.length)+' oggi · '+completatiLabel(done)+(skipped?' · '+skipped+' saltat'+(skipped===1?'o':'i'):''):'Routine da costruire'}</span></button>`}).join('')}
-  </div>`;
-  const dueList=effectiveDueProducts(momento);
-  const list=dueList.filter(p=>!isSkippedToday(p.id,momento));
-  const skippedList=dueList.filter(p=>isSkippedToday(p.id,momento));
-  const restingList=routineProducts(momento).filter(p=>!dueList.some(x=>String(x.id)===String(p.id)));
-  const doneIds=(checks[todayKey()]?.[momento]||[]).map(String);
+function routinePeriodHtml(when){
+  const dueList=effectiveDueProducts(when);
+  const list=dueList.filter(p=>!isSkippedToday(p.id,when));
+  const skippedList=dueList.filter(p=>isSkippedToday(p.id,when));
+  const restingList=routineProducts(when).filter(p=>!dueList.some(x=>String(x.id)===String(p.id)));
+  const doneIds=(checks[todayKey()]?.[when]||[]).map(String);
   const lightActive=lightModeOn(lightMode).active;
   const stepHtml=(p,i)=>{const guide=CATEGORY_GUIDE[p.tipo]||CATEGORY_GUIDE['Cura viso'];const done=doneIds.includes(String(p.id));
-    const exp=expiryInfo(p);const editing=editingStep&&editingStep.when===momento&&String(editingStep.id)===String(p.id);
-    const days=routineDays(p.id,momento);
+    const exp=expiryInfo(p);const editing=editingStep&&editingStep.when===when&&String(editingStep.id)===String(p.id);
+    const days=routineDays(p.id,when);
     return `<div class="step ${done?'done':''}">
-      <button class="check ${done?'done':''}" data-action="check-step" data-id="${esc(p.id)}" aria-label="${done?'Segna da fare':'Segna fatto'}">${done?'✓':i+1}</button>
+      <button class="check ${done?'done':''}" data-action="check-step" data-when="${when}" data-id="${esc(p.id)}" aria-label="${done?'Segna da fare':'Segna fatto'}">${done?'✓':i+1}</button>
       ${thumb(p)}
       <div class="step-main"><div class="meta">${esc(p.marca)} · ${esc(p.tipo)} · ${esc(daysLabel(days))}</div>
       <div class="step-name">${esc(p.nome)}</div>
       <div class="how"><b>${esc(guide.amount)}.</b> ${esc(guide.how)}</div>
       ${exp&&exp.days<=30?`<div class="how">⏳ ${esc(exp.label)}: finiscilo prima di aprirne un altro.</div>`:''}
       <div class="step-actions">
-        ${lightActive?'':`<button class="btn ghost small" data-action="routine-move" data-id="${esc(p.id)}" data-dir="-1" ${i===0?'disabled':''} aria-label="Sposta su ${esc(p.nome)}">↑ Su</button>
-        <button class="btn ghost small" data-action="routine-move" data-id="${esc(p.id)}" data-dir="1" ${i===list.length-1?'disabled':''} aria-label="Sposta giù ${esc(p.nome)}">↓ Giù</button>
-        <button class="btn ghost small" data-action="routine-edit-toggle" data-id="${esc(p.id)}" aria-expanded="${editing?'true':'false'}">${editing?'Chiudi':'Modifica'}</button>`}
-        ${done?'':`<button class="btn soft small" data-action="routine-skip" data-id="${esc(p.id)}">Oggi salto</button>`}
+        ${lightActive?'':`<button class="btn ghost small" data-action="routine-move" data-when="${when}" data-id="${esc(p.id)}" data-dir="-1" ${i===0?'disabled':''} aria-label="Sposta su ${esc(p.nome)}">↑ Su</button>
+        <button class="btn ghost small" data-action="routine-move" data-when="${when}" data-id="${esc(p.id)}" data-dir="1" ${i===list.length-1?'disabled':''} aria-label="Sposta giù ${esc(p.nome)}">↓ Giù</button>
+        <button class="btn ghost small" data-action="routine-edit-toggle" data-when="${when}" data-id="${esc(p.id)}" aria-expanded="${editing?'true':'false'}">${editing?'Chiudi':'Modifica'}</button>`}
+        ${done?'':`<button class="btn soft small" data-action="routine-skip" data-when="${when}" data-id="${esc(p.id)}">Oggi salto</button>`}
       </div>
       ${editing?`<div class="routine-edit">
         <label>Giorni in cui lo usi</label>
-        <div class="chips wrap">${DAY_NAMES.map((d,di)=>`<button class="chip day-chip ${days.includes(di)?'active':''}" data-action="routine-day" data-id="${esc(p.id)}" data-day="${di}" aria-pressed="${days.includes(di)}">${d}</button>`).join('')}</div>
+        <div class="chips wrap">${DAY_NAMES.map((d,di)=>`<button class="chip day-chip ${days.includes(di)?'active':''}" data-action="routine-day" data-when="${when}" data-id="${esc(p.id)}" data-day="${di}" aria-pressed="${days.includes(di)}">${d}</button>`).join('')}</div>
         <div class="step-actions">
-          <button class="btn secondary small" data-action="routine-preset" data-id="${esc(p.id)}" data-preset="daily">Ogni giorno</button>
-          <button class="btn secondary small" data-action="routine-preset" data-id="${esc(p.id)}" data-preset="alternate">Giorni alterni</button>
-          <button class="btn secondary small" data-action="routine-preset" data-id="${esc(p.id)}" data-preset="weekend">Weekend</button>
+          <button class="btn secondary small" data-action="routine-preset" data-when="${when}" data-id="${esc(p.id)}" data-preset="daily">Ogni giorno</button>
+          <button class="btn secondary small" data-action="routine-preset" data-when="${when}" data-id="${esc(p.id)}" data-preset="alternate">Giorni alterni</button>
+          <button class="btn secondary small" data-action="routine-preset" data-when="${when}" data-id="${esc(p.id)}" data-preset="weekend">Weekend</button>
         </div>
         <div class="step-actions">
-          <button class="btn soft small" data-action="routine-pause" data-id="${esc(p.id)}">Metti in pausa</button>
+          <button class="btn soft small" data-action="routine-pause" data-when="${when}" data-id="${esc(p.id)}">Metti in pausa</button>
           <button class="btn soft small" data-action="product-finished" data-id="${esc(p.id)}">È finito</button>
-          <button class="btn danger small" data-action="remove-routine" data-id="${esc(p.id)}">Togli dalla routine</button>
+          <button class="btn danger small" data-action="remove-routine" data-when="${when}" data-id="${esc(p.id)}">Togli dalla routine</button>
         </div>
         <p class="tiny">In pausa resta in collezione ma non compare in Oggi finché non lo riattivi. “È finito” lo sposta in “Da comprare”.</p>
       </div>`:''}
       </div>
-      ${lightActive?'':`<button class="icon-btn" data-action="remove-routine" data-id="${esc(p.id)}" aria-label="Togli dalla routine">×</button>`}
+      ${lightActive?'':`<button class="icon-btn" data-action="remove-routine" data-when="${when}" data-id="${esc(p.id)}" aria-label="Togli dalla routine">×</button>`}
     </div>`};
-  $('routineList').innerHTML=`
-    ${list.length?list.map(stepHtml).join('')
-      :`<div class="empty"><span class="symbol">✦</span>${lightActive?'Nessuna base disponibile per la routine leggera '+momento+': aggiungila quando vuoi, senza fretta.':activeRoutineProducts(momento).length?'Oggi non è previsto nessun passaggio '+momento+'.':'La routine '+momento+' è vuota.'}<br>Aggiungi i prodotti che usi davvero: bastano poche cose fatte bene.</div>`}
-    ${list.some(p=>!doneIds.includes(String(p.id)))?`<div class="actions"><button class="btn ghost" data-action="routine-skip-all">Oggi salto tutta la routine ${momento}</button></div>
-      <p class="tiny">Saltare non rompe la costanza: conta come giorno di riposo, senza sensi di colpa.</p>`:''}
-    ${skippedList.length?`<div class="notice info"><b>Saltati oggi:</b> ${skippedList.map(p=>esc(p.nome)).join(', ')}.
-      <div class="step-actions">${skippedList.map(p=>`<button class="btn soft small" data-action="routine-skip" data-id="${esc(p.id)}">Annulla salto: ${esc(p.nome)}</button>`).join('')}</div></div>`:''}
-    ${restingList.length?`<details><summary>In pausa o non previsti oggi (${restingList.length})</summary>
-      <ul class="mini-list">${restingList.map(p=>`<li><span><b>${esc(p.marca)}</b> ${esc(p.nome)}<br><span class="tiny">${isPaused(p.id,momento)?'In pausa':lightModeOn(lightMode).active?'In pausa leggera oggi (minima/viaggio)':'Previsto: '+esc(daysLabel(routineDays(p.id,momento)))}</span></span>
-      ${isPaused(p.id,momento)?`<button class="btn soft small" data-action="routine-pause" data-id="${esc(p.id)}">Riattiva</button>`:''}</li>`).join('')}</ul></details>`:''}`;
-  const plannedDue=momento==='sera'?collectActiveEntries().filter(e=>e.source==='planned'&&effectiveEntryDueOn(e)):[];
-  const plannedList=plannedDue.filter(e=>!isSkippedToday(e.id,'sera'));
-  const plannedSkipped=plannedDue.filter(e=>isSkippedToday(e.id,'sera'));
-  if(plannedList.length||plannedSkipped.length){
-    $('routineList').innerHTML+=`
-      ${plannedList.map(e=>{const done=doneIds.includes(e.id);return `<div class="step ${done?'done':''}">
-        <button class="check ${done?'done':''}" data-action="check-step" data-id="${esc(e.id)}" aria-label="${done?'Segna da fare':'Segna fatto'}">${done?'✓':'☾'}</button>
-        <div class="thumb"><span>☾</span></div>
-        <div class="step-main"><div class="meta">Attivo pianificato · ${esc(e.kind)} · ${esc(daysLabel(entryDaysOn(e)))}</div>
-        <div class="step-name">${esc(e.nome)}</div>
-        <div class="how">Pianificato senza prodotto in collezione: collegalo a un prodotto dal Calendario quando lo hai.</div>
-        ${e.ramp?.status==='active'?`<div class="how">Introduzione graduale: ${esc(rampPhase(e.ramp)?.label||'')}.</div>`:''}
-        <div class="step-actions">
-          <button class="btn ghost small" data-action="nav" data-screen="calendario">Modifica nel calendario</button>
-          ${done?'':`<button class="btn soft small" data-action="routine-skip" data-id="${esc(e.id)}">Oggi salto</button>`}
-        </div></div></div>`}).join('')}
-      ${plannedSkipped.length?`<div class="notice info"><b>Attivi saltati oggi:</b> ${plannedSkipped.map(e=>esc(e.nome)).join(', ')}.
-        <div class="step-actions">${plannedSkipped.map(e=>`<button class="btn soft small" data-action="routine-skip" data-id="${esc(e.id)}">Annulla salto: ${esc(e.nome)}</button>`).join('')}</div></div>`:''}`;
+  let html=list.length?list.map(stepHtml).join('')
+    :`<div class="empty"><span class="symbol">✦</span>${activeRoutineProducts(when).length?'Oggi non è previsto nessun passaggio '+when+'.':'La routine '+when+' è vuota.'}</div>`;
+  if(skippedList.length)html+=`<div class="notice info"><b>Saltati oggi:</b> ${skippedList.map(p=>esc(p.nome)).join(', ')}.
+    <div class="step-actions">${skippedList.map(p=>`<button class="btn soft small" data-action="routine-skip" data-when="${when}" data-id="${esc(p.id)}">Annulla salto: ${esc(p.nome)}</button>`).join('')}</div></div>`;
+  if(restingList.length)html+=`<details><summary>In pausa o non previsti oggi (${restingList.length})</summary>
+    <ul class="mini-list">${restingList.map(p=>`<li><span><b>${esc(p.marca)}</b> ${esc(p.nome)}<br><span class="tiny">${isPaused(p.id,when)?'In pausa':lightModeOn(lightMode).active?'In pausa leggera oggi (minima/viaggio)':'Previsto: '+esc(daysLabel(routineDays(p.id,when)))}</span></span>
+    ${isPaused(p.id,when)?`<button class="btn soft small" data-action="routine-pause" data-when="${when}" data-id="${esc(p.id)}">Riattiva</button>`:''}</li>`).join('')}</ul></details>`;
+  if(when==='sera'){
+    const plannedDue=collectActiveEntries().filter(e=>e.source==='planned'&&effectiveEntryDueOn(e));
+    const plannedList=plannedDue.filter(e=>!isSkippedToday(e.id,'sera'));
+    const plannedSkipped=plannedDue.filter(e=>isSkippedToday(e.id,'sera'));
+    html+=plannedList.map(e=>{const done=doneIds.includes(e.id);return `<div class="step ${done?'done':''}">
+      <button class="check ${done?'done':''}" data-action="check-step" data-when="sera" data-id="${esc(e.id)}" aria-label="${done?'Segna da fare':'Segna fatto'}">${done?'✓':'☾'}</button>
+      <div class="thumb"><span>☾</span></div>
+      <div class="step-main"><div class="meta">Attivo pianificato · ${esc(e.kind)} · ${esc(daysLabel(entryDaysOn(e)))}</div>
+      <div class="step-name">${esc(e.nome)}</div>
+      <div class="how">Pianificato senza prodotto in collezione: collegalo a un prodotto dal Calendario quando lo hai.</div>
+      ${e.ramp?.status==='active'?`<div class="how">Introduzione graduale: ${esc(rampPhase(e.ramp)?.label||'')}.</div>`:''}
+      <div class="step-actions">
+        <button class="btn ghost small" data-action="nav" data-screen="calendario">Modifica nel calendario</button>
+        ${done?'':`<button class="btn soft small" data-action="routine-skip" data-when="sera" data-id="${esc(e.id)}">Oggi salto</button>`}
+      </div></div></div>`}).join('');
+    if(plannedSkipped.length)html+=`<div class="notice info"><b>Attivi saltati oggi:</b> ${plannedSkipped.map(e=>esc(e.nome)).join(', ')}.
+      <div class="step-actions">${plannedSkipped.map(e=>`<button class="btn soft small" data-action="routine-skip" data-when="sera" data-id="${esc(e.id)}">Annulla salto: ${esc(e.nome)}</button>`).join('')}</div></div>`;
   }
-  const todayConflicts=detectActiveConflicts(collectActiveEntries(),{skippedToday:skippedIds('sera'),lightMode})
-    .filter(c=>c.day===null||c.day===dayIndexMon());
-  const ingredientToday=analyzeIngredientRoutine(null,{skippedByWhen:{mattina:skippedIds('mattina'),sera:skippedIds('sera')}})
-    .filter(c=>c.when===momento&&c.days.includes(dayIndexMon()))
-    .filter(c=>!todayConflicts.some(x=>x.day===dayIndexMon()&&x.ids?.length&&c.ids.every(id=>x.ids.map(String).includes(String(id)))));
-  const warns=warningsFor(list,momento)
-    .filter(w=>!w.includes(' + '))
-    .filter(w=>!todayConflicts.length||!/(Retinoidi ed esfolianti|esfolianti nella stessa routine)/.test(w));
-  $('routineWarnings').innerHTML=(list.length||plannedList.length||todayConflicts.length||ingredientToday.length)
-    ?(warns.map(w=>`<div class="notice warn">⚠ ${esc(w)}</div>`).join('')
-      +todayConflicts.map(c=>conflictHtml(c)).join('')
-      +ingredientToday.map(c=>conflictHtml(c)).join('')
-      +(!warns.length&&!todayConflicts.length&&!ingredientToday.length?'<div class="notice ok">✓ Nessuna combinazione problematica rilevata in questa routine.</div>':''))
-    :'';
-  $('homeInsights').innerHTML=`
-    ${finishingAlertsHtml('oggi')}
-    ${missing.length&&shopping.homeDismissedOn===todayKey()?`<div class="card"><div class="section-head"><div><h2>Ti manca qualcosa?</h2><p>Le basi prima degli extra: detergente, idratante e protezione solare.</p></div></div>
-      <div class="chips wrap">${missing.map(m=>`<button class="chip brand-chip" data-action="missing-search" data-query="${esc(m)}">Cerca ${esc(m.toLowerCase())}</button>`).join('')}</div></div>`:''}
-    <div class="card flat"><div class="section-head"><div><h2>Consiglio Lumia</h2><p>${momento==='mattina'?'Al mattino vince la semplicità: detergente se serve, idratante e SPF. Gli attivi forti possono aspettare la sera.':'La sera è il momento dei trattamenti: un attivo forte alla volta, poi idratazione e recupero.'}</p></div></div>
-    <button class="btn secondary" data-action="nav" data-screen="calendario">Vedi il calendario attivi</button></div>`;
+  return html;
+}
+function renderHome(){
+  const morning=$('routineListMattina'),evening=$('routineListSera');
+  if(morning)morning.innerHTML=routinePeriodHtml('mattina');
+  if(evening)evening.innerHTML=routinePeriodHtml('sera');
 }
 function productCard(p,mode='collection'){
   const exp=expiryInfo(p),price=parsePrice(p.prezzo);
@@ -3105,6 +3057,9 @@ function renderProfile(){
   $('profileHero').innerHTML=`<div class="hero"><div class="eyebrow">Profilo personale</div>
     <h2>${type?'Pelle '+esc(type.toLowerCase())+',<br>routine su misura.':'Conosci la tua pelle,<br>sbaglia meno acquisti.'}</h2>
     <p>${type?'Lumia usa questo profilo per segnalare texture e attivi più adatti a te.':'Rispondi alle domande: bastano trenta secondi e i consigli diventano più utili.'}</p></div>`;
+  const testPanel=$('skinTestPanel'),testButton=$('skinTestButton');
+  if(testPanel)testPanel.classList.toggle('hidden',!skinTestOpen);
+  if(testButton){testButton.textContent=skinTestOpen?'Chiudi il test della pelle':(type?'Rifai il test della pelle':'Fai il test della pelle');if(testButton.setAttribute)testButton.setAttribute('aria-expanded',skinTestOpen?'true':'false')}
   $('skinQuiz').innerHTML=quizHtml()+profileExtrasHtml();
   $('skinResult').innerHTML=type?`<div class="notice ok">Il tuo identikit: <b>pelle ${esc(type.toLowerCase())}</b>${pelle.tipoManuale?' (scelta tua)':''}. Da ora Lumia lo considera in ricerca, collezione e routine.</div>`
     :'<p class="muted">Rispondi alle domande, oppure scegli direttamente il tipo di pelle qui sopra.</p>';
@@ -4016,16 +3971,18 @@ document.addEventListener('click',async event=>{
   const el=event.target&&event.target.closest?event.target.closest('[data-action]'):null;if(!el)return;
   const action=el.dataset.action;
   if(action==='nav')navigate(el.dataset.screen);
+  else if(action==='skin-test-toggle'){skinTestOpen=!skinTestOpen;renderProfile()}
   else if(action==='moment'){momento=el.dataset.when;renderHome()}
   else if(action==='quick-search'||action==='missing-search'){closeModal();navigate('scopri');searchProducts(el.dataset.query)}
   else if(action==='clear-recent'){recentSearches=[];saveAll();renderSearchSuggestions()}
   else if(action==='check-step'){
-    const key=todayKey();checks[key]=checks[key]||{mattina:[],sera:[]};checks[key][momento]=checks[key][momento]||[];
-    const id=el.dataset.id,exists=checks[key][momento].some(x=>String(x)===String(id));
-    checks[key][momento]=exists?checks[key][momento].filter(x=>String(x)!==String(id)):[...checks[key][momento],id];
+    const when=el.dataset.when||momento;momento=when;
+    const key=todayKey();checks[key]=checks[key]||{mattina:[],sera:[]};checks[key][when]=checks[key][when]||[];
+    const id=el.dataset.id,exists=checks[key][when].some(x=>String(x)===String(id));
+    checks[key][when]=exists?checks[key][when].filter(x=>String(x)!==String(id)):[...checks[key][when],id];
     saveAll();renderHome();
   }
-  else if(action==='remove-routine'){routineSel[momento]=routineSel[momento].filter(id=>String(id)!==String(el.dataset.id));delete routineMeta[momento][String(el.dataset.id)];editingStep=null;saveAll();renderAll();toast('Tolto dalla routine '+momento)}
+  else if(action==='remove-routine'){momento=el.dataset.when||momento;routineSel[momento]=routineSel[momento].filter(id=>String(id)!==String(el.dataset.id));delete routineMeta[momento][String(el.dataset.id)];editingStep=null;saveAll();renderAll();toast('Tolto dalla routine '+momento)}
   else if(action==='open-picker'){pickerWhen=momento;pickerQuery='';pickerModal()}
   else if(action==='picker-add'){
     if(!inRoutine(el.dataset.id,pickerWhen)){routineSel[pickerWhen].push(el.dataset.id);markIntroduced(el.dataset.id,pickerWhen)}
@@ -4220,18 +4177,18 @@ document.addEventListener('click',async event=>{
     prefs.priorityGoal=prefs.priorityGoal===el.dataset.value?'':el.dataset.value;
     saveAll();renderAll();
   }
-  else if(action==='routine-move'){
+  else if(action==='routine-move'){momento=el.dataset.when||momento;
     const ordered=effectiveDueProducts(momento).filter(p=>!isSkippedToday(p.id,momento)).map(p=>String(p.id));
     const rest=routineSel[momento].map(String).filter(id=>!ordered.includes(id));
     routineSel[momento]=[...moveInList(ordered,el.dataset.id,Number(el.dataset.dir)),...rest];
     routineMeta.manualOrder[momento]=true;
     saveAll();renderHome();
   }
-  else if(action==='routine-edit-toggle'){
+  else if(action==='routine-edit-toggle'){momento=el.dataset.when||momento;
     editingStep=editingStep&&String(editingStep.id)===String(el.dataset.id)&&editingStep.when===momento?null:{when:momento,id:el.dataset.id};
     renderHome();
   }
-  else if(action==='routine-day'){
+  else if(action==='routine-day'){momento=el.dataset.when||momento;
     const id=String(el.dataset.id),day=Number(el.dataset.day);
     let days=routineDays(id,momento);
     days=days.includes(day)?days.filter(d=>d!==day):[...days,day].sort((a,b)=>a-b);
@@ -4239,19 +4196,19 @@ document.addEventListener('click',async event=>{
     routineMeta[momento][id]={...(routineMeta[momento][id]||{}),days};
     saveAll();renderAll();
   }
-  else if(action==='routine-preset'){
+  else if(action==='routine-preset'){momento=el.dataset.when||momento;
     const id=String(el.dataset.id);
     const days=el.dataset.preset==='daily'?[0,1,2,3,4,5,6]:el.dataset.preset==='weekend'?[5,6]:[0,2,4];
     routineMeta[momento][id]={...(routineMeta[momento][id]||{}),days};
     saveAll();renderAll();toast('Frequenza aggiornata: '+daysLabel(days));
   }
-  else if(action==='routine-pause'){
+  else if(action==='routine-pause'){momento=el.dataset.when||momento;
     const id=String(el.dataset.id),paused=isPaused(id,momento);
     routineMeta[momento][id]={...(routineMeta[momento][id]||{}),paused:!paused};
     if(!paused)editingStep=null;
     saveAll();renderAll();toast(paused?'Prodotto riattivato':'In pausa: resta in collezione, fuori da Oggi');
   }
-  else if(action==='routine-skip'){
+  else if(action==='routine-skip'){momento=el.dataset.when||momento;
     const was=isSkippedToday(el.dataset.id,momento);
     checks=toggleSkip(checks,momento,el.dataset.id);
     saveAll();renderHome();toast(was?'Salto annullato':'Saltato per oggi: la costanza resta, è un giorno di riposo');
@@ -4507,6 +4464,7 @@ window.addEventListener?.('scroll',()=>{
   if(searchLoading&&searchOffers.length&&window.scrollY>420)searchScrolled=true;
 },{passive:true});
 window.__lumiaBooted=true;
+var __bootBanner=document.getElementById('bootBanner');if(__bootBanner)__bootBanner.className='hidden';
 async function init(){
   renderAll();
   try{
